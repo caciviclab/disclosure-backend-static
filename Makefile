@@ -181,3 +181,51 @@ downloads/csv/elections.csv:
 
 run:
 	bundle exec ruby server.rb
+
+# Prototype ingest from NetFile's V2 Campaign API; see netfile_v2/README.md.
+# V2_MODE picks the path: "sync" (incremental feed) or "full" (REST re-pull).
+# Everything lands in its own database and leaves $(DATABASE_NAME) alone.
+.PHONY: download-v2 import-v2 process-v2 restore-v2-store save-v2-store nightly-v2
+
+V2_MODE?=sync
+V2_DATABASE_NAME?=disclosure-backend-v2
+# Where the sync store is kept between builds on machines that start empty,
+# e.g. s3://a-private-bucket/netfile-v2/nf_sync.dump. It has no default: the
+# store holds filers' contact details and must not go to a public location.
+V2_STORE_URL?=
+V2_STORE_FILE?=.local/netfile-v2/nf_sync.dump
+
+download-v2: download-spreadsheets
+	V2_DATABASE_NAME=$(V2_DATABASE_NAME) bundle exec ruby bin/netfile-v2 $(V2_MODE)
+
+import-v2:
+	V2_DATABASE_NAME=$(V2_DATABASE_NAME) bundle exec ruby bin/netfile-v2 load $(V2_MODE)
+
+process-v2:
+	V2_DATABASE_NAME=$(V2_DATABASE_NAME) RUBYOPT="-W:no-deprecated -W:no-experimental" \
+		bundle exec ruby bin/netfile-v2 process
+
+# A missing copy is not an error: the store stays as it is, and on an empty
+# machine sync then starts from the beginning.
+restore-v2-store:
+	@test -n "$(V2_STORE_URL)" || { echo "Set V2_STORE_URL to where the sync store is kept"; exit 1; }
+	mkdir -p $(dir $(V2_STORE_FILE))
+	rm -f $(V2_STORE_FILE)
+	-aws s3 cp $(V2_STORE_URL) $(V2_STORE_FILE)
+	V2_DATABASE_NAME=$(V2_DATABASE_NAME) bundle exec ruby bin/netfile-v2 restore-store $(V2_STORE_FILE)
+
+save-v2-store:
+	@test -n "$(V2_STORE_URL)" || { echo "Set V2_STORE_URL to where the sync store is kept"; exit 1; }
+	rm -f $(V2_STORE_FILE)
+	V2_DATABASE_NAME=$(V2_DATABASE_NAME) bundle exec ruby bin/netfile-v2 save-store $(V2_STORE_FILE)
+	test ! -f $(V2_STORE_FILE) || aws s3 cp $(V2_STORE_FILE) $(V2_STORE_URL)
+
+# What a nightly build on an empty machine runs. The store is saved and
+# uploaded as soon as sync returns, whether or not it succeeded, so that what
+# is kept always matches how far NetFile's cursor has moved.
+nightly-v2: restore-v2-store download-spreadsheets
+	rm -f $(V2_STORE_FILE)
+	V2_DATABASE_NAME=$(V2_DATABASE_NAME) bundle exec ruby bin/netfile-v2 sync --save $(V2_STORE_FILE); status=$$?; \
+		test ! -f $(V2_STORE_FILE) || aws s3 cp $(V2_STORE_FILE) $(V2_STORE_URL) || status=1; \
+		exit $$status
+	$(MAKE) import-v2 process-v2
