@@ -18,6 +18,22 @@ RSpec.describe CandidateSupportingExpenditure do
 
     before do
       import_test_case('spec/fixtures/candidate_independent_supporting_trenado')
+
+      # independent_candidate_expenditures only counts IEs made during the
+      # candidate's election, by committees on the Committees sheet.
+      Election.create(
+        name: 'oakland-2016',
+        location: 'Oakland',
+        date: '2016-11-08',
+        title: 'Oakland November 8th, 2016 Election',
+        Start_Date: '2015-01-01',
+        End_Date: '2016-12-31',
+      )
+      Committee.create(
+        Filer_ID: '1331137',
+        Filer_NamL: 'Families and Educators for Public Education, Sponsored by Go Public Schools Advocates',
+      )
+
       described_class.new(candidates: candidates).fetch
     end
 
@@ -32,6 +48,14 @@ RSpec.describe CandidateSupportingExpenditure do
     before do
       import_test_case('spec/fixtures/deduplicate_460_497_within_1_day_of_deadline')
 
+      Election.create(
+        name: 'oakland-2018',
+        location: 'Oakland',
+        date: '2018-11-06',
+        title: 'Oakland November 6th, 2018 Election',
+        Start_Date: '2017-01-01',
+        End_Date: '2018-12-31',
+      )
       Committee.create(
         Filer_ID: '1331137',
         Filer_NamL: 'FAMILIES AND EDUCATORS FOR PUBLIC EDUCATION, SPONSORED BY GREAT OAKLAND PUBLIC SCHOOLS',

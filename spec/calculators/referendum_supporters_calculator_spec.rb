@@ -12,11 +12,14 @@ RSpec.describe ReferendumSupportersCalculator do
         location: 'Oakland',
         date: '2018-06-01',
         title: 'Oakland Test Election',
+        Start_Date: '2017-01-01',
+        End_Date: '2018-07-31',
       )
       Committee.create(
         Filer_ID: '1400467',
         Filer_NamL: 'Protect Oakland Libraries - Yes on D 2018',
         Ballot_Measure: 'D',
+        Ballot_Measure_Election: 'oakland-june-2018',
         Support_Or_Oppose: 'S'
       )
 
@@ -56,6 +59,8 @@ RSpec.describe ReferendumSupportersCalculator do
         location: 'Oakland',
         date: '2016-11-06',
         title: 'Oakland Test Election',
+        Start_Date: '2017-01-01',
+        End_Date: '2018-12-31',
       )
       Committee.create(
         Filer_ID: '1410941',
