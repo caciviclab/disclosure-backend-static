@@ -25,10 +25,10 @@
     "total_contributions": 29313.91,
     "total_expenditures": 28025.58,
     "total_loans_received": 0.0,
-    "total_supporting_independent": 32465.33,
+    "total_supporting_independent": 32465.0,
     "support_list": [
       {
-        "Total": 32465.33,
+        "Total": 32465.0,
         "Cand_ID": 1491564,
         "Filer_ID": "1466279",
         "Filer_NamL": "Empower Oakland Committee",
@@ -187,8 +187,8 @@
       },
       {
         "name": "Self-Employed",
-        "count": 4,
-        "total": 1400.0
+        "count": 3,
+        "total": 1100.0
       },
       {
         "name": "Counselor",
@@ -256,6 +256,11 @@
         "total": 300.0
       },
       {
+        "name": "Self (Araina Hennen)",
+        "count": 1,
+        "total": 300.0
+      },
+      {
         "name": "Engineer",
         "count": 1,
         "total": 250.0
@@ -301,14 +306,9 @@
         "total": 200.0
       },
       {
-        "name": "Oakland Veterinary Hospital",
-        "count": 1,
-        "total": 200.0
-      },
-      {
         "name": "Other",
-        "count": 46,
-        "total": 4424.0
+        "count": 47,
+        "total": 4624.0
       }
     ],
     "total_small_contributions": 4419.2,
@@ -325,12 +325,12 @@
       "Information Technology Costs (Internet, E-mail)": 785.77
     },
     "supporting_by_type": {
-      "Mailer": 30392.84,
-      "DIGITAL ADS": 10540.11,
-      "Canvassing (estimate) [Canvassing from 10/17-11/3]": 787.29,
+      "Mailer": 30393.0,
+      "DIGITAL ADS": 10540.0,
+      "Canvassing (estimate) [Canvassing from 10/17-11/3]": 787.0,
       "Independent Expenditure Supporting/Opposing Others": 2612.91,
-      "Digital Advertisements (estimate) [Ads run 10/9/26-11/3/26]": 428.4,
-      "Consulting for Digital Advertisements (estimate) [Ads run 10/9/26-11/3/26]": 856.8
+      "Digital Advertisements (estimate) [Ads run 10/9/26-11/3/26]": 428.0,
+      "Consulting for Digital Advertisements (estimate) [Ads run 10/9/26-11/3/26]": 857.0
     }
   },
   "opposing_money": {
