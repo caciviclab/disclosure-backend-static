@@ -4,11 +4,12 @@ require 'json'
 require 'pg'
 require_relative 'store'
 require_relative 'loader'
+require_relative 'sync'
 
 module NetfileV2
-  # Checks on the prototype: what each store holds, whether the two ingest
+  # Checks on the V2 data: what each store holds, whether the two ingest
   # paths delivered the same data, and whether the tables built from it match
-  # the ones the current pipeline builds from the Excel export.
+  # the ones the old pipeline built from NetFile's Excel export.
   class Compare
     TABLES = (Loader::TABLES.keys + [Loader::SUMMARY]).freeze
 
@@ -43,6 +44,11 @@ module NetfileV2
                            run['at'], run['seconds'], run['requests'], run['bytes'] / 1e6)
         else
           @out.puts '  never run'
+        end
+        if mode == 'sync'
+          name = ENV.fetch('NETFILE_SYNC_SUBSCRIPTION', '')
+          name = Sync.default_name(store.conn) if name.empty?
+          @out.puts "  subscription #{store.state('subscription_id') || '(none yet)'}, syncs as #{name}"
         end
         @out.puts format('  %-34s %8d', 'filings', store.count('filings'))
         @out.puts format('  %-34s %8d', 'filers', store.count('filers'))
@@ -102,13 +108,16 @@ module NetfileV2
       end
     end
 
-    # Are the tables the loader built the same as the current pipeline's?
-    # The legacy tables are copied into a `legacy` schema of the V2 database
-    # (the legacy database itself is only read) and matched row by row.
+    # Are the tables the loader built the same as the old pipeline's? The
+    # tables of a database imported from the Excel export are copied into a
+    # `legacy` schema of this one (the other database is only read) and
+    # matched row by row.
     def legacy(tables: TABLES, examples: false)
       load = last_load or raise 'nothing loaded yet: run `bin/netfile-v2 load MODE` first'
-      source = ENV.fetch('LEGACY_DATABASE_NAME', 'disclosure-backend')
-      raise 'LEGACY_DATABASE_NAME is the V2 database' if source == Store.database_name
+      source = ENV.fetch('LEGACY_DATABASE_NAME') do
+        raise 'set LEGACY_DATABASE_NAME to a database imported from the Excel export'
+      end
+      raise 'LEGACY_DATABASE_NAME is the database being checked' if source == Store.database_name
 
       copy_legacy(source, tables)
       @out.puts "legacy = #{source}; v2 = #{Store.database_name}, loaded #{load['loaded_at']} " \

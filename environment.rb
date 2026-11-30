@@ -8,7 +8,7 @@ Dir.glob('lib/**/*.rb').each { |f| load f }
 Dir.glob('models/*.rb').each { |f| load f }
 Dir.glob('calculators/*.rb').each { |f| load f }
 
-ActiveRecord::Base.establish_connection 'postgresql:///disclosure-backend'
+ActiveRecord::Base.establish_connection "postgresql:///#{ENV.fetch('DATABASE_NAME', 'disclosure-backend')}"
 
 # Output JSON in a human readable format, since we're not trying to save on
 # bytes on the wire.

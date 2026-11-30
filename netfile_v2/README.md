@@ -1,93 +1,88 @@
-# NetFile V2 ingest (prototype)
+# NetFile V2 ingest
 
-A second way to fill the tables `process.rb` reads, using NetFile's V2 Campaign
-API instead of the yearly Excel exports. Nothing in the existing pipeline uses
-it: it has its own database, its own output directory, and three extra make
-targets.
+How `make download import` fills the tables `process.rb` reads, from NetFile's
+V2 Campaign API. NetFile has turned off the yearly Excel exports the pipeline
+used to download.
 
-There are two ingest paths behind one switch:
+There are two ingest paths behind one switch, `V2_MODE`:
 
-- **sync** keeps a local copy of the agency's filings up to date from NetFile's
-  sync feed. The first run replays the whole history; later runs fetch only
-  what changed.
-- **full** re-downloads everything with paged REST queries, like the current
-  nightly download does.
+- **sync** (the default) keeps a local copy of the agency's filings up to
+  date from NetFile's sync feed. The first run replays the whole history;
+  later runs fetch only what changed.
+- **full** re-downloads everything with paged REST queries. It keeps no state
+  between runs, which is why the nightly Travis build uses it
+  (`V2_MODE=full` in `.travis.yml`).
 
 Both fill a raw store (the API's JSON, in Postgres). A loader then builds the
-legacy tables (`A-Contributions`, `E-Expenditure`, `Summary`, ...) from either
-store, using the same `dbschema/*.sql` and the same clean-up scripts as
-`make import`, so the calculators run unchanged.
+tables the calculators read (`A-Contributions`, `E-Expenditure`, `Summary`,
+...) from either store, using the same `dbschema/*.sql` and the same clean-up
+scripts as the old CSV import, so the calculators run unchanged.
+
+Everything is kept in one database, `DATABASE_NAME` (default
+`disclosure-backend`, created on first use): the stores in the `nf_full` and
+`nf_sync` schemas, the loaded tables in `public`. The stores are large: about
+350 MB for the full pull, and over 700 MB for sync, which keeps every
+superseded version too. Nothing after `make import` needs them, so
+`make upload-cache` leaves the `nf_*` schemas out of the nightly cache, and
+`bin/report-schema` leaves them out of `build/schema.sql`.
 
 ## Setup
 
 - `NETFILE_API_KEY` and `NETFILE_API_SECRET` in the environment. Keep them out
-  of the repository.
-- The spreadsheet CSVs in `downloads/csv` (`make download-spreadsheets`);
-  candidates, committees and so on still come from Google Sheets.
-- Optional: `NETFILE_AID` (default `COAK`), `V2_DATABASE_NAME` (default
-  `disclosure-backend-v2`, created on first use), `V2_SINCE` (default
-  `2013-01-01`: only reports whose period ends on or after it are loaded; set
-  it empty to load everything).
-- `NETFILE_SYNC_SUBSCRIPTION` names the sync subscription (default
-  `odca-disclosure-backend-static`). A subscription has one cursor, so every
-  place that syncs on its own (the nightly build, each developer's machine)
-  needs a different name.
+  of the repository; on Travis they are set in the repository settings.
+- The spreadsheet CSVs in `downloads/csv` (`make download-spreadsheets`, part
+  of `make download`); candidates, committees and so on still come from
+  Google Sheets.
+- Optional: `NETFILE_AID` (default `COAK`), `V2_SINCE` (default `2013-01-01`:
+  only reports whose period ends on or after it are loaded; set it empty to
+  load everything).
+- Each database syncs through a subscription of its own, named
+  `disclosure-backend-static-` and a digest of the Postgres server's id
+  and the database name (`bin/netfile-v2 status` shows it). Developers who
+  share one API key, and two databases on one machine, so never touch each
+  other's subscriptions. `NETFILE_SYNC_SUBSCRIPTION` overrides the name; it
+  must be one nothing else syncs under.
 
 ## Running it
 
 ```
-make download-v2 import-v2 process-v2            # V2_MODE=sync is the default
-make download-v2 import-v2 process-v2 V2_MODE=full
+make download import process                     # V2_MODE=sync is the default
+make download import process V2_MODE=full        # what Travis runs
 ```
 
-or step by step:
+`make download` is `download-spreadsheets` plus `v2-download`, and
+`make import` is `v2-import`; each can be run on its own. Step by step:
 
 ```
 bundle exec ruby bin/netfile-v2 sync             # or: full
 bundle exec ruby bin/netfile-v2 load sync        # or: load full
-bundle exec ruby bin/netfile-v2 process          # writes .local/netfile-v2/build
 bundle exec ruby bin/netfile-v2 status
 bundle exec ruby bin/netfile-v2 compare-stores
-LEGACY_DATABASE_NAME=disclosure-backend bundle exec ruby bin/netfile-v2 compare-legacy
+LEGACY_DATABASE_NAME=some-excel-import bundle exec ruby bin/netfile-v2 compare-legacy
 ```
 
 `load` prints, per table, how many rows it staged, how many fit the table and
 how many are left after the pipeline's own de-duplication, with a line for
-every kind of value that did not fit a column.
+every kind of value that did not fit a column. It also records when the store
+was last filled from NetFile, which `process.rb` writes to `stats.json` as the
+date of the data. It refuses a store that no download has finished filling
+(after `make import-cached`, or in a new database), rather than replacing the
+tables with empty ones.
 
-`compare-legacy` copies the current pipeline's tables into a `legacy` schema of
-the V2 database (the legacy database is only read) and matches them row by row
-against the loaded ones. `--examples` adds one differing pair per column; table
-names limit it to those tables.
+`compare-legacy` copies the tables of a database imported from the Excel
+export into a `legacy` schema (the other database is only read) and matches
+them row by row against the loaded ones. `--examples` adds one differing pair
+per column; table names limit it to those tables.
 
 `sync --reset` cancels the NetFile subscription and drops the sync store.
 
-## Sync on a build machine that starts empty (Travis)
+## Sync keeps state
 
 Sync has state in two places: NetFile remembers how far the subscription has
 been read, and the store holds what was read. A session that has been
-completed is never offered again. A nightly build on a fresh machine therefore
-has to bring the store with it and put it back afterwards:
-
-```
-make nightly-v2 V2_STORE_URL=s3://a-private-bucket/netfile-v2/nf_sync.dump
-```
-
-which runs, in this order:
-
-1. `restore-v2-store`: fetch the saved store (a 33 MB `pg_dump` archive) and
-   load it. If there is none, carry on with an empty store.
-2. `sync --save`: bring the store up to date, then write it out again
-   whether or not the sync succeeded, and upload it. This happens before
-   anything else can fail, because sessions completed before a failure have
-   already moved NetFile's cursor.
-3. `import-v2 process-v2`.
-
-The build needs `NETFILE_API_KEY`, `NETFILE_API_SECRET`, a
-`NETFILE_SYNC_SUBSCRIPTION` of its own (say `odca-travis-nightly`) and
-`V2_STORE_URL`. The upload sets no ACL, so the copy is as private as the
-bucket: the store holds filers' contact details from cover pages, so do not
-point it at a bucket or prefix that is publicly readable.
+completed is never offered again, so the store has to survive from one run to
+the next. That is why the nightly build uses the full pull instead: a build
+machine starts empty every night.
 
 Three checks keep the store and the cursor from drifting apart unnoticed. Each
 run:
@@ -95,24 +90,22 @@ run:
 - compares the last sequence number NetFile counts as delivered with the last
   one the store holds, and refuses to apply a session that starts past the
   next sequence the store expects (session ranges follow on from one another);
-- confirms the store's subscription still exists, is active, and has the
-  configured name. A store restored under the wrong name is refused rather
-  than read through someone else's cursor;
+- confirms the store's subscription still exists, is active, and has this
+  database's name. A store copied from another database or machine is
+  refused rather than read through someone else's cursor; `sync --reset`
+  gives it a subscription of its own;
 - when the store is empty, cancels the active subscription a lost store left
-  behind (same owner, same name) after creating a new one.
+  behind (same owner, same name) after creating a new one. Everyone using one
+  API key is the same owner to NetFile, which is why every database needs a
+  name of its own.
 
 When the first or second check fails there is nothing to repair, so sync
 starts over with a new subscription and an empty store. That is one first run:
-230 s, less than a full pull.
+230 s, less than a full pull. `make recreatedb` and `make import-cached` drop
+the store, so the next sync after either starts over.
 
-Only one build may sync through a subscription. Run `nightly-v2` on the
-scheduled master build only. Other builds can read last night's store without
-syncing or saving (`make restore-v2-store import-v2 process-v2`), or use
-`V2_MODE=full`, which keeps no state.
-
-`.travis.yml` is not changed by any of this, and the upload to S3 has not been
-exercised; everything up to it has (`spec/netfile_v2/sync_spec.rb` covers the
-checks against a stand-in for NetFile).
+`spec/netfile_v2/sync_spec.rb` covers the checks against a stand-in for
+NetFile.
 
 ## The two paths, measured (Oakland, 2026-11-13)
 
@@ -128,7 +121,7 @@ topic and is refetched each time.
 
 The sync store must persist between runs: it holds the subscription id and the
 cursor, and it *is* the data. Losing it means another first run. The full pull
-needs nothing kept.
+needs nothing kept; on Travis it is most of the build's time.
 
 The two stores were compared after both had run: every transaction, cover page
 and summary line they share is identical. The differences are four filings the
@@ -145,7 +138,6 @@ NetFile").
 | `sync.rb` | subscription, sessions, cursor, and the checks that the store still matches it |
 | `loader.rb` | store -> legacy tables |
 | `compare.rb` | `status`, `compare-stores`, `compare-legacy` |
-| `processor.rb` | runs `process.rb` against the V2 database |
 
 ## What the loader had to learn
 
@@ -182,7 +174,8 @@ These are the non-obvious rules, each found by comparing against the export:
 
 ## How close it gets
 
-Measured against a legacy import made from a download taken the same day.
+Measured on 2026-11-13 against an import of the Excel export downloaded the
+same day.
 These are the sync store's figures; the full store's differ only by the four
 extra filings (for example 75,544 Schedule A rows, 75,088 of them matched, and
 no row loaded twice):
@@ -261,13 +254,8 @@ path's in 3 files.
 5. How long does an idle subscription stay usable, and how far back does a new
    one replay?
 
-## If this replaces the Excel download
+## Still to do
 
-- Use sync nightly (`make nightly-v2`, above) and keep the full pull for a
-  periodic check (`full`, then `compare-stores`); until question 1 is answered,
-  drop sync-store filings the REST listing does not have.
-- Give `environment.rb` and `process.rb` a `DATABASE_NAME` override and delete
-  `processor.rb`, which exists only so the prototype could leave them alone.
-- `process.rb` takes the "date processed" from the newest zip in
-  `downloads/raw`; it should come from the store's last run instead.
+- Until question 1 is answered, sync-mode loads include filings the REST
+  listing does not have (one of them a duplicate); the full pull does not.
 - Loosen the `dbschema` columns the load report flags (`Payee_Zip4` first).

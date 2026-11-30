@@ -1,16 +1,15 @@
 # frozen_string_literal: true
 
-require 'fileutils'
 require 'json'
-require 'open3'
 require 'pg'
 require 'time'
 
 module NetfileV2
   # Raw copy of what the API returned, kept in Postgres as jsonb.
   #
-  # Each ingest mode has its own schema ("nf_full", "nf_sync") inside the V2
-  # database, so the two can be filled independently and compared. Both expose
+  # Each ingest mode has its own schema ("nf_full", "nf_sync") in the pipeline's
+  # database (DATABASE_NAME), next to the tables the loader builds in public,
+  # so the two can be filled independently and compared. Both expose
   # the same relations to the loader:
   #
   #   filings                - one row per filing, `data` is the API's filing
@@ -21,16 +20,16 @@ module NetfileV2
   #   current_summary_lines  - view: summary lines of non-superseded filings
   #   state                  - sync cursor and run bookkeeping
   class Store
-    DEFAULT_DATABASE = 'disclosure-backend-v2'
+    DEFAULT_DATABASE = 'disclosure-backend'
     MODES = %w[full sync].freeze
 
     attr_reader :conn, :schema, :mode, :database
 
     def self.database_name
-      ENV.fetch('V2_DATABASE_NAME', DEFAULT_DATABASE)
+      ENV.fetch('DATABASE_NAME', DEFAULT_DATABASE)
     end
 
-    # Same collation the legacy `make recreatedb` uses, so sorting matches.
+    # Same collation `make recreatedb` uses, so sorting matches.
     def self.ensure_database(name = database_name)
       admin = PG.connect(dbname: 'postgres')
       exists = admin.exec_params('SELECT 1 FROM pg_database WHERE datname = $1', [name]).ntuples.positive?
@@ -116,30 +115,6 @@ module NetfileV2
     # Empties the store, sync cursor and subscription id included.
     def clear
       @conn.exec('TRUNCATE filings, filers, elements, summary_lines, state')
-    end
-
-    # Writes the whole store to one pg_dump archive (about 33 MB for Oakland),
-    # so that a build starting on an empty machine can pick up where the last
-    # one stopped.
-    def save(path)
-      FileUtils.mkdir_p(File.dirname(File.expand_path(path)))
-      self.class.shell('pg_dump', '--format=custom', "--schema=#{@schema}", "--file=#{path}", @database)
-    end
-
-    # Replaces a store with a saved one.
-    def self.restore(mode, path, database: database_name)
-      ensure_database(database)
-      conn = PG.connect(dbname: database)
-      conn.exec('SET client_min_messages = warning')
-      conn.exec("DROP SCHEMA IF EXISTS nf_#{mode} CASCADE")
-      conn.close
-      shell('pg_restore', '--no-owner', "--dbname=#{database}", path)
-      new(mode, database: database)
-    end
-
-    def self.shell(*command)
-      output, status = Open3.capture2e(*command)
-      raise "#{command.first} failed:\n#{output}" unless status.success?
     end
 
     def transaction(&block)

@@ -7,8 +7,9 @@ require_relative 'store'
 module NetfileV2
   # Builds the tables the rest of the pipeline reads ("A-Contributions",
   # "E-Expenditure", "Summary", ...) from a store, in the public schema of the
-  # V2 database. It stands in for `make import`: the tables are created from
-  # the same dbschema/*.sql files, and the same clean-up scripts run afterwards.
+  # store's database. This is what `make import` runs: the tables are created
+  # from the dbschema/*.sql files the CSV import used, and the same clean-up
+  # scripts run afterwards.
   #
   # The legacy sheets repeat the report's cover page on every row, so each row
   # is a transaction joined to a header built from the filing and its Cover
@@ -257,6 +258,9 @@ module NetfileV2
 
     Column = Struct.new(:name, :type, :required, :max_length)
 
+    # Raised for a store no download has finished filling.
+    class EmptyStore < StandardError; end
+
     # `since` limits the load to reports whose period ends (or, for reports
     # without a period, that were filed) on or after that date. The Makefile's
     # download target starts at 2013; pass nil to load everything NetFile has.
@@ -270,6 +274,7 @@ module NetfileV2
 
     def run
       started = Time.now
+      check_store
       import_spreadsheets
       @conn.transaction do
         create_functions
@@ -292,8 +297,20 @@ module NetfileV2
 
     private
 
+    # Loading a store that no download has finished filling (the database was
+    # just created or recreated, as `make import-cached` does, or the first
+    # sync was interrupted) would replace the tables with empty or partial
+    # ones without any error, and `make process` would build a site with no
+    # money in it. A download records its last run only when it finishes.
+    def check_store
+      return if @store.state('last_run')
+
+      raise EmptyStore, "the #{@store.mode} store in #{@store.database} has no finished download from NetFile, " \
+                        'so there is nothing to import: run `make download` first, with the same V2_MODE'
+    end
+
     # candidates, committees, referendums, ... come from Google Sheets, not
-    # NetFile. Reuse the Makefile target against the V2 database; it reads the
+    # NetFile. Reuse the Makefile target against the same database; it reads the
     # CSVs `make download-spreadsheets` already put in downloads/csv.
     def import_spreadsheets
       shell('make', 'do-import-spreadsheets', "DATABASE_NAME=#{@store.database}")
@@ -460,11 +477,15 @@ module NetfileV2
 
     def record_load(started)
       @conn.exec(<<~SQL)
-        CREATE TABLE IF NOT EXISTS public.nf_load (mode text, loaded_at timestamptz, since date, seconds integer, report jsonb);
-        TRUNCATE public.nf_load
+        DROP TABLE IF EXISTS public.nf_load;
+        CREATE TABLE public.nf_load (mode text, pulled_at timestamptz, loaded_at timestamptz, since date,
+                                     seconds integer, report jsonb);
       SQL
-      @conn.exec_params('INSERT INTO public.nf_load VALUES ($1, now(), $2, $3, $4::jsonb)',
-                        [@store.mode, @since, (Time.now - started).round, JSON.generate(@report)])
+      # pulled_at is when the store was last filled from NetFile; process.rb
+      # reports it as the date of the data.
+      @conn.exec_params('INSERT INTO public.nf_load VALUES ($1, $2, now(), $3, $4, $5::jsonb)',
+                        [@store.mode, @store.state('last_run')&.fetch('at', nil), @since,
+                         (Time.now - started).round, JSON.generate(@report)])
     end
 
     # "loaded" is what fit the tables; "final" is what is left once the

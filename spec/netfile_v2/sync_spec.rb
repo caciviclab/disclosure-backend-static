@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require 'tmpdir'
 require_relative '../../netfile_v2/sync'
 
 # Stands in for NetFile: a feed of numbered activities, subscriptions that
@@ -116,7 +115,7 @@ end
 
 describe NetfileV2::Sync do
   database = 'disclosure-backend-v2-spec'
-  restored = 'disclosure-backend-v2-spec-restored'
+  other_database = 'disclosure-backend-v2-spec-other'
   name = 'odca-spec'
 
   let(:netfile) { FakeNetfile.new }
@@ -128,12 +127,12 @@ describe NetfileV2::Sync do
 
   after(:all) do
     admin = PG.connect(dbname: 'postgres')
-    [database, restored].each { |db| admin.exec(%(DROP DATABASE IF EXISTS "#{db}")) }
+    [database, other_database].each { |db| admin.exec(%(DROP DATABASE IF EXISTS "#{db}")) }
     admin.close
   end
 
-  def stored_sequences(from = store)
-    from.conn.exec('SELECT publish_sequence FROM elements ORDER BY 1').column_values(0).map(&:to_i)
+  def stored_sequences
+    store.conn.exec('SELECT publish_sequence FROM elements ORDER BY 1').column_values(0).map(&:to_i)
   end
 
   it 'reads the whole feed into an empty store through a subscription with the configured name' do
@@ -253,19 +252,37 @@ describe NetfileV2::Sync do
     expect(stored_sequences).to eq((0..9).to_a)
   end
 
-  it 'saves the store to a file and restores it elsewhere, cursor and subscription included' do
-    netfile.publish(10)
-    sync.run
-    Dir.mktmpdir do |dir|
-      file = File.join(dir, 'nf_sync.dump')
-      store.save(file)
-      copy = NetfileV2::Store.restore('sync', file, database: restored)
+  context 'without a configured name' do
+    let(:other_store) { NetfileV2::Store.new('sync', database: other_database).tap(&:clear) }
 
-      expect(stored_sequences(copy)).to eq((0..9).to_a)
-      expect(copy.state('sequence')).to eq(9)
-      expect(copy.state('subscription_id')).to eq(store.state('subscription_id'))
-      expect(copy.count('current_transactions')).to eq(10)
-      copy.conn.close
+    after { other_store.conn.close }
+
+    it 'names the subscription after the Postgres server and the database, without revealing either' do
+      again = NetfileV2::Store.new('sync', database: database)
+      own = described_class.default_name(store.conn)
+
+      expect(own).to match(/\Adisclosure-backend-static-\h{12}\z/)
+      expect(described_class.default_name(again.conn)).to eq(own)
+      expect(described_class.default_name(other_store.conn)).not_to eq(own)
+    ensure
+      again&.conn&.close
+    end
+
+    # Two developers with the same API key are the same owner to NetFile, as
+    # are two databases on one machine.
+    it 'keeps two stores that share an owner from canceling each other\'s subscriptions' do
+      one = described_class.new(client: netfile, store: store, log: nil, name: nil)
+      two = described_class.new(client: netfile, store: other_store, log: nil, name: nil)
+      netfile.publish(10)
+      one.run
+      two.run
+      netfile.publish(3)
+      totals = one.run
+
+      expect(totals['rebuilds']).to eq(0)
+      expect(netfile.subscriptions.map { |s| s['subscriptionStatus'] }).to eq(%w[Active Active])
+      expect(store.state('subscription_id')).not_to eq(other_store.state('subscription_id'))
+      expect(stored_sequences).to eq((0..12).to_a)
     end
   end
 end

@@ -4,9 +4,9 @@ require_relative 'client'
 require_relative 'store'
 
 module NetfileV2
-  # Rebuilds the "full" store from scratch with paged REST queries, the V2
-  # equivalent of the nightly bulk download. The whole pull runs in one
-  # database transaction, so a failed run leaves the previous copy in place.
+  # Rebuilds the "full" store from scratch with paged REST queries; this is
+  # what the nightly build downloads. The whole pull runs in one database
+  # transaction, so a failed run leaves the previous copy in place.
   class FullPull
     def initialize(client: Client.new, store: Store.new('full'), log: $stderr)
       @client = client

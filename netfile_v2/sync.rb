@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'digest'
 require_relative 'client'
 require_relative 'store'
 
@@ -17,26 +18,45 @@ module NetfileV2
   # The first run replays the agency's whole history (about 70 sessions).
   #
   # NetFile keeps the subscription's cursor and the store keeps the data, and
-  # a completed session is never offered again. If the two come apart (a
-  # build finished sessions but lost the store, or the store was restored from
-  # an older copy) the missing activities cannot be fetched. Each run checks
+  # a completed session is never offered again. If the two come apart (the
+  # database was recreated after sessions were completed, or restored from an
+  # older copy) the missing activities cannot be fetched. Each run checks
   # for that and, when it finds it, starts over with a new subscription, which
   # costs one first run.
   class Sync
-    # A subscription has one cursor, so everything that syncs separately (the
-    # nightly build, a developer's machine) needs a name of its own.
-    DEFAULT_NAME = 'odca-disclosure-backend-static'
+    NAME_PREFIX = 'disclosure-backend-static'
     TOPICS = {
       'filing-activities' => :upsert_filing_activities,
       'element-activities' => :upsert_element_activities
     }.freeze
 
+    # The subscription name for a store in this database on this Postgres
+    # server. A new store cancels the subscriptions a lost store left behind
+    # by their name, and everyone sharing an API key is the same owner to
+    # NetFile, so each store needs a name no other store has: one machine's
+    # databases, and different machines, all get different names. The name
+    # stays the same when the database is dropped and recreated, which is
+    # what lets the next first run find the old subscription and cancel it.
+    # The name is a digest, so it says nothing about the machine or the person
+    # running it.
+    def self.default_name(conn)
+      system_id, database = conn.exec('SELECT system_identifier, current_database() FROM pg_control_system()')
+                                .values.first
+      "#{NAME_PREFIX}-#{Digest::SHA256.hexdigest("#{system_id}/#{database}")[0, 12]}"
+    end
+
+    # NETFILE_SYNC_SUBSCRIPTION overrides the name; it has to be one no other
+    # store uses.
     def initialize(client: Client.new, store: Store.new('sync'), log: $stderr,
-                   name: ENV.fetch('NETFILE_SYNC_SUBSCRIPTION', DEFAULT_NAME))
+                   name: ENV.fetch('NETFILE_SYNC_SUBSCRIPTION', nil))
       @client = client
       @store = store
       @log = log
-      @name = name
+      @name = name unless name.to_s.empty?
+    end
+
+    def name
+      @name ||= self.class.default_name(@store.conn)
     end
 
     def run
@@ -103,10 +123,13 @@ module NetfileV2
       if (id = @store.state('subscription_id'))
         mine = subscriptions.find { |s| s['id'] == id }
         if mine && mine['subscriptionStatus'] == 'Active'
-          return id if mine['subscriptionName'] == @name
+          return id if mine['subscriptionName'] == name
 
-          raise Client::Error, "the sync store belongs to subscription #{mine['subscriptionName'].inspect}, " \
-                               "not #{@name.inspect}: set NETFILE_SYNC_SUBSCRIPTION to match, or run `sync --reset`"
+          raise Client::Error, "the sync store belongs to subscription #{mine['subscriptionName'].inspect}, but " \
+                               "this database syncs as #{name.inspect}: the store was copied from another " \
+                               'database, or NETFILE_SYNC_SUBSCRIPTION changed. Run `sync --reset` to start over ' \
+                               'with a subscription of its own, or, if nothing else syncs through that ' \
+                               "subscription, set NETFILE_SYNC_SUBSCRIPTION=#{mine['subscriptionName']}"
         end
         @log&.puts "subscription #{id} is #{mine ? mine['subscriptionStatus'].to_s.downcase : 'gone'}; starting over"
         @store.clear
@@ -118,8 +141,9 @@ module NetfileV2
     end
 
     # A store that was lost leaves its subscription behind, still active.
-    # The listing can include subscriptions that are not ours, so only those
-    # with our owner and this environment's name are canceled.
+    # The listing can include subscriptions that are not ours, and other
+    # stores share our owner when they use the same API key, so only those
+    # with our owner and this store's name are canceled.
     def cancel_abandoned(current_id)
       known = subscriptions
       owner = known.find { |s| s['id'] == current_id }&.dig('owner')
@@ -127,18 +151,18 @@ module NetfileV2
 
       known.each do |s|
         next if s['id'] == current_id
-        next unless s['owner'] == owner && s['subscriptionName'] == @name && s['subscriptionStatus'] == 'Active'
+        next unless s['owner'] == owner && s['subscriptionName'] == name && s['subscriptionStatus'] == 'Active'
 
-        @log&.puts "canceling abandoned subscription #{s['id']} (#{@name})"
+        @log&.puts "canceling abandoned subscription #{s['id']} (#{name})"
         cancel_subscription(s['id'])
       end
     end
 
     def create_subscription
       created = @client.post('/filing/v101/sync/subscribe',
-                             { name: @name, filter: { aid: @client.aid, topics: TOPICS.keys } })
+                             { name: name, filter: { aid: @client.aid, topics: TOPICS.keys } })
       @store.set_state('subscription_id', created.fetch('id'))
-      @log&.puts "created sync subscription #{created['id']} (#{@name})"
+      @log&.puts "created sync subscription #{created['id']} (#{name})"
       created['id']
     end
 
