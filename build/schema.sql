@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict igqW81oShhXlG2fJ2SctSbUNiG88ghdfogsyV8jZm5giMdMjyMNofBwt6f1vJnA
+\restrict ozerZfrSk7GM3abb82f7a6O78WbVqRX7A6BZRx9Zh7Gh7rK8dtAXBDTiHYJF18B
 
 -- Dumped from database version 14.19 (Ubuntu 14.19-1.pgdg22.04+1)
 -- Dumped by pg_dump version 14.19 (Ubuntu 14.19-1.pgdg22.04+1)
@@ -17,6 +17,84 @@ SET check_function_bodies = false;
 SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
+
+--
+-- Name: nf_bool(text); Type: FUNCTION; Schema: public; Owner: travis
+--
+
+CREATE FUNCTION public.nf_bool(text) RETURNS boolean
+    LANGUAGE plpgsql IMMUTABLE
+    AS $_$
+BEGIN
+  RETURN $1::boolean;
+EXCEPTION WHEN others THEN
+  RETURN NULL;
+END $_$;
+
+
+ALTER FUNCTION public.nf_bool(text) OWNER TO travis;
+
+--
+-- Name: nf_date(text); Type: FUNCTION; Schema: public; Owner: travis
+--
+
+CREATE FUNCTION public.nf_date(text) RETURNS date
+    LANGUAGE plpgsql IMMUTABLE
+    AS $_$
+BEGIN
+  RETURN $1::date;
+EXCEPTION WHEN others THEN
+  RETURN NULL;
+END $_$;
+
+
+ALTER FUNCTION public.nf_date(text) OWNER TO travis;
+
+--
+-- Name: nf_float(text); Type: FUNCTION; Schema: public; Owner: travis
+--
+
+CREATE FUNCTION public.nf_float(text) RETURNS double precision
+    LANGUAGE plpgsql IMMUTABLE
+    AS $_$
+BEGIN
+  RETURN $1::double precision;
+EXCEPTION WHEN others THEN
+  RETURN NULL;
+END $_$;
+
+
+ALTER FUNCTION public.nf_float(text) OWNER TO travis;
+
+--
+-- Name: nf_int(text); Type: FUNCTION; Schema: public; Owner: travis
+--
+
+CREATE FUNCTION public.nf_int(text) RETURNS integer
+    LANGUAGE plpgsql IMMUTABLE
+    AS $_$
+BEGIN
+  RETURN $1::integer;
+EXCEPTION WHEN others THEN
+  RETURN NULL;
+END $_$;
+
+
+ALTER FUNCTION public.nf_int(text) OWNER TO travis;
+
+--
+-- Name: nf_text(text); Type: FUNCTION; Schema: public; Owner: travis
+--
+
+CREATE FUNCTION public.nf_text(text) RETURNS text
+    LANGUAGE sql IMMUTABLE
+    AS $_$
+  SELECT CASE WHEN lower(btrim($1, E' \t\r\n')) IN ('', 'na', 'n/a', 'none', 'null', '.') THEN NULL
+              ELSE btrim($1, E' \t\r\n') END
+$_$;
+
+
+ALTER FUNCTION public.nf_text(text) OWNER TO travis;
 
 SET default_tablespace = '';
 
@@ -1923,6 +2001,22 @@ CREATE VIEW public.independent_candidate_expenditures AS
 ALTER TABLE public.independent_candidate_expenditures OWNER TO travis;
 
 --
+-- Name: nf_load; Type: TABLE; Schema: public; Owner: travis
+--
+
+CREATE TABLE public.nf_load (
+    mode text,
+    pulled_at timestamp with time zone,
+    loaded_at timestamp with time zone,
+    since date,
+    seconds integer,
+    report jsonb
+);
+
+
+ALTER TABLE public.nf_load OWNER TO travis;
+
+--
 -- Name: office_elections; Type: TABLE; Schema: public; Owner: travis
 --
 
@@ -2094,5 +2188,5 @@ ALTER TABLE ONLY public.referendums
 -- PostgreSQL database dump complete
 --
 
-\unrestrict igqW81oShhXlG2fJ2SctSbUNiG88ghdfogsyV8jZm5giMdMjyMNofBwt6f1vJnA
+\unrestrict ozerZfrSk7GM3abb82f7a6O78WbVqRX7A6BZRx9Zh7Gh7rK8dtAXBDTiHYJF18B
 

@@ -1,0 +1,159 @@
+{
+  "iec": true,
+  "total_contributions": 248000.0,
+  "contributions": [
+    {
+      "date": "2025-04-15",
+      "title": "Oakland April 15, 2025 Special Election",
+      "Cmte_ID": null,
+      "Filer_ID": "1479418",
+      "Tran_Emp": "Ernst Development Partners, Inc.",
+      "Tran_Occ": "Real Estate",
+      "Entity_Cd": "Individual",
+      "Tran_Amt1": 10000.0,
+      "Tran_Date": "2025-03-31",
+      "Tran_NamF": "Joe",
+      "Tran_NamL": "Ernst",
+      "Tran_Zip4": "94501",
+      "election_name": "oakland-2025"
+    },
+    {
+      "date": "2025-04-15",
+      "title": "Oakland April 15, 2025 Special Election",
+      "Cmte_ID": "1470222",
+      "Filer_ID": "1479418",
+      "Tran_Emp": null,
+      "Tran_Occ": null,
+      "Entity_Cd": "Committee",
+      "Tran_Amt1": 125000.0,
+      "Tran_Date": "2025-03-31",
+      "Tran_NamF": null,
+      "Tran_NamL": "Revitalize East Bay Committee",
+      "Tran_Zip4": "94901",
+      "election_name": "oakland-2025"
+    },
+    {
+      "date": "2025-04-15",
+      "title": "Oakland April 15, 2025 Special Election",
+      "Cmte_ID": null,
+      "Filer_ID": "1479418",
+      "Tran_Emp": "Retired",
+      "Tran_Occ": "Retired",
+      "Entity_Cd": "Individual",
+      "Tran_Amt1": 20000.0,
+      "Tran_Date": "2025-04-02",
+      "Tran_NamF": "Anne",
+      "Tran_NamL": "Petrowsky",
+      "Tran_Zip4": "94526",
+      "election_name": "oakland-2025"
+    },
+    {
+      "date": "2025-04-15",
+      "title": "Oakland April 15, 2025 Special Election",
+      "Cmte_ID": "1470222",
+      "Filer_ID": "1479418",
+      "Tran_Emp": null,
+      "Tran_Occ": null,
+      "Entity_Cd": "Committee",
+      "Tran_Amt1": 75000.0,
+      "Tran_Date": "2025-04-03",
+      "Tran_NamF": null,
+      "Tran_NamL": "Revitalize East Bay Committee",
+      "Tran_Zip4": "94901",
+      "election_name": "oakland-2025"
+    },
+    {
+      "date": "2025-04-15",
+      "title": "Oakland April 15, 2025 Special Election",
+      "Cmte_ID": null,
+      "Filer_ID": "1479418",
+      "Tran_Emp": "Y Combinator",
+      "Tran_Occ": "Chief Executive Officer",
+      "Entity_Cd": "Individual",
+      "Tran_Amt1": 10000.0,
+      "Tran_Date": "2025-04-03",
+      "Tran_NamF": "Garry",
+      "Tran_NamL": "Tan",
+      "Tran_Zip4": "94131",
+      "election_name": "oakland-2025"
+    },
+    {
+      "date": "2025-04-15",
+      "title": "Oakland April 15, 2025 Special Election",
+      "Cmte_ID": null,
+      "Filer_ID": "1479418",
+      "Tran_Emp": "Turn/River",
+      "Tran_Occ": "Principal, Marketing",
+      "Entity_Cd": "Individual",
+      "Tran_Amt1": 3000.0,
+      "Tran_Date": "2025-04-07",
+      "Tran_NamF": "Saied",
+      "Tran_NamL": "Amiry",
+      "Tran_Zip4": "94105",
+      "election_name": "oakland-2025"
+    },
+    {
+      "date": "2025-04-15",
+      "title": "Oakland April 15, 2025 Special Election",
+      "Cmte_ID": "1466279",
+      "Filer_ID": "1479418",
+      "Tran_Emp": null,
+      "Tran_Occ": null,
+      "Entity_Cd": "Committee",
+      "Tran_Amt1": 5000.0,
+      "Tran_Date": "2025-04-15",
+      "Tran_NamF": null,
+      "Tran_NamL": "Empower Oakland (EmpowerOak) Committee",
+      "Tran_Zip4": "95814",
+      "election_name": "oakland-2025"
+    }
+  ],
+  "contributions_by_election": [
+    [
+      "2025-04-15",
+      [
+        "Oakland April 15, 2025 Special Election",
+        248000.0
+      ]
+    ]
+  ],
+  "contributions_by_employer": [
+    {
+      "name": "Ernst Development Partners, Inc.",
+      "count": 1,
+      "total": 10000.0
+    },
+    {
+      "name": "Y Combinator",
+      "count": 1,
+      "total": 10000.0
+    },
+    {
+      "name": "Turn/River",
+      "count": 1,
+      "total": 3000.0
+    }
+  ],
+  "contributions_by_occupation": [
+    {
+      "name": "Retired/Not Employed",
+      "count": 1,
+      "total": 20000.0
+    },
+    {
+      "name": "Chief Executive Officer/President",
+      "count": 1,
+      "total": 10000.0
+    },
+    {
+      "name": "Real Estate",
+      "count": 1,
+      "total": 10000.0
+    },
+    {
+      "name": "Principal, Marketing",
+      "count": 1,
+      "total": 3000.0
+    }
+  ]
+}

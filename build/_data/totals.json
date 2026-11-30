@@ -178,7 +178,7 @@
     ]
   },
   "oakland-2016": {
-    "total_contributions": 20885848.3,
+    "total_contributions": 20884513.49,
     "total_contributions_by_source": {
       "Out of State": 10533130.27,
       "Within Oakland": 1537359.94,
@@ -187,7 +187,7 @@
     "contributions_by_type": {
       "Committee": 8511734.03,
       "Individual": 10288306.58,
-      "Unitemized": 58539.38,
+      "Unitemized": 58489.38,
       "Self Funding": 124742.82,
       "Other (includes Businesses)": 1865275.66
     },
@@ -373,16 +373,16 @@
     ]
   },
   "oakland-2018": {
-    "total_contributions": 6862581.34,
+    "total_contributions": 6862381.34,
     "total_contributions_by_source": {
       "Out of State": 902021.36,
-      "Within Oakland": 2755572.62,
+      "Within Oakland": 2755372.62,
       "Within California": 2983441.18
     },
     "contributions_by_type": {
       "Committee": 1007966.04,
-      "Individual": 2814808.61,
-      "Unitemized": 155830.18,
+      "Individual": 2814608.61,
+      "Unitemized": 155893.18,
       "Self Funding": 121184.25,
       "Other (includes Businesses)": 2697076.26
     },
@@ -441,7 +441,7 @@
       {
         "name": "East Bay Working Families",
         "election_name": "oakland-2018",
-        "total_spending": 140824.0
+        "total_spending": 140824.55
       },
       {
         "name": "Oaklanders for Responsible Leadership, Opposing Desley Brooks for Oakland City Council 2018",
@@ -568,17 +568,17 @@
     ]
   },
   "oakland-2020": {
-    "total_contributions": 3404845.14,
+    "total_contributions": 3404970.14,
     "total_contributions_by_source": {
       "Out of State": 213474.92,
-      "Within Oakland": 1560381.85,
+      "Within Oakland": 1560581.85,
       "Within California": 1341106.0
     },
     "contributions_by_type": {
       "PTY": 1350.0,
       "Committee": 556015.43,
-      "Individual": 1903564.19,
-      "Unitemized": 212262.35,
+      "Individual": 1903764.19,
+      "Unitemized": 212187.35,
       "Self Funding": 138075.75,
       "Other (includes Businesses)": 515957.4
     },
@@ -642,7 +642,7 @@
       {
         "name": "Californians for Independent Work, Sponsored by Lyft, Inc.",
         "election_name": "oakland-2020",
-        "total_spending": 324628.0
+        "total_spending": 324627.33
       }
     ],
     "top_contributors": [
@@ -837,7 +837,7 @@
       {
         "name": "East and South Bay Working Families United sponsored by labor organizations",
         "election_name": "oakland-2022",
-        "total_spending": 173701.0
+        "total_spending": 173701.5
       }
     ],
     "top_contributors": [
@@ -1203,7 +1203,7 @@
       {
         "name": "NATIONAL ASSOCIATION OF REALTORS",
         "election_name": "oakland-march-2020",
-        "total_spending": 184623.0
+        "total_spending": 184622.52
       },
       {
         "name": "CALIFORNIA ASSOCIATION OF REALTORS ISSUES MOBILIZATION PAC",
@@ -1814,17 +1814,22 @@
         "total_spending": 381756.16
       },
       {
-        "name": "A BETTER BAY AREA, SPONSORED BY CALIFORNIA ALLIANCE OF FAMILY OWNED BUSINESSES",
+        "name": "Responsible Leadership for Oakland: Elect Loren Taylor for Mayor 2025",
         "election_name": "oakland-2025",
-        "total_spending": 117696.0
+        "total_spending": 279033.36
       },
       {
-        "name": "Citizens For A Brighter Oakland Future - Barbara Lee for Mayor 2025",
+        "name": "A BETTER BAY AREA, SPONSORED BY CALIFORNIA ALLIANCE OF FAMILY OWNED BUSINESSES",
         "election_name": "oakland-2025",
-        "total_spending": 69201.0
+        "total_spending": 117698.08
       }
     ],
     "top_contributors": [
+      {
+        "name": "Revitalize East Bay Committee",
+        "election_name": "oakland-2025",
+        "total_contributions": 200000.0
+      },
       {
         "name": "CALIFORNIA NURSES ASSOCIATION POLITICAL ACTION COMMITTEE (CNA-PAC)",
         "election_name": "oakland-2025",
@@ -1834,11 +1839,6 @@
         "name": "California Workers' Justice Coalition sponsored by Service Employees International Union Local 1021",
         "election_name": "oakland-2025",
         "total_contributions": 125000.0
-      },
-      {
-        "name": "SERVICE EMPLOYEES INTERNATIONAL UNION LOCAL 1021 CANDIDATE PAC",
-        "election_name": "oakland-2025",
-        "total_contributions": 90000.0
       }
     ],
     "top_contributors_for_offices": [
@@ -1883,6 +1883,12 @@
     ],
     "top_spenders": [
       {
+        "name": "Revitalize East Bay Committee",
+        "type": "Measure",
+        "election_name": "oakland-2025",
+        "total_spending": 200000.0
+      },
+      {
         "name": "CALIFORNIA NURSES ASSOCIATION POLITICAL ACTION COMMITTEE (CNA-PAC)",
         "type": "Measure",
         "election_name": "oakland-2025",
@@ -1893,12 +1899,6 @@
         "type": "Measure",
         "election_name": "oakland-2025",
         "total_spending": 125000.0
-      },
-      {
-        "name": "SERVICE EMPLOYEES INTERNATIONAL UNION LOCAL 1021 CANDIDATE PAC",
-        "type": "Measure",
-        "election_name": "oakland-2025",
-        "total_spending": 90000.0
       }
     ],
     "top_spenders_for_offices": [
@@ -1923,6 +1923,12 @@
     ],
     "top_spenders_for_measures": [
       {
+        "name": "Revitalize East Bay Committee",
+        "type": "Measure",
+        "election_name": "oakland-2025",
+        "total_spending": 200000.0
+      },
+      {
         "name": "CALIFORNIA NURSES ASSOCIATION POLITICAL ACTION COMMITTEE (CNA-PAC)",
         "type": "Measure",
         "election_name": "oakland-2025",
@@ -1933,12 +1939,6 @@
         "type": "Measure",
         "election_name": "oakland-2025",
         "total_spending": 125000.0
-      },
-      {
-        "name": "SERVICE EMPLOYEES INTERNATIONAL UNION LOCAL 1021 CANDIDATE PAC",
-        "type": "Measure",
-        "election_name": "oakland-2025",
-        "total_spending": 90000.0
       }
     ]
   },
@@ -1946,8 +1946,8 @@
     "total_contributions": 1693393.41,
     "total_contributions_by_source": {
       "Out of State": 85536.8,
-      "Within Oakland": 922873.07,
-      "Within California": 608199.71
+      "Within Oakland": 922773.07,
+      "Within California": 608299.71
     },
     "contributions_by_type": {
       "Committee": 501483.94,
@@ -2006,12 +2006,12 @@
       {
         "name": "Empower Oakland Committee",
         "election_name": "oakland-2026",
-        "total_spending": 131607.0
+        "total_spending": 131608.09
       },
       {
         "name": "Oakland Education Association Political Action Committee",
         "election_name": "oakland-2026",
-        "total_spending": 123364.19
+        "total_spending": 124664.36
       },
       {
         "name": "Citizens For A Brighter Oakland Future - Barbara Lee for Mayor 2025",
