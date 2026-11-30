@@ -21,14 +21,14 @@
   "is_winner": null,
   "filer_id": 1442792,
   "supporting_money": {
-    "contributions_received": 187838.19,
-    "total_contributions": 187838.19,
-    "total_expenditures": 206483.53,
+    "contributions_received": 187913.19,
+    "total_contributions": 187913.19,
+    "total_expenditures": 213748.91,
     "total_loans_received": 5000.0,
-    "total_supporting_independent": 3151.9,
+    "total_supporting_independent": 3152.31,
     "support_list": [
       {
-        "Total": 1038.0,
+        "Total": 1038.41,
         "Cand_ID": 1442792,
         "Filer_ID": "1448283",
         "Filer_NamL": "Bay Area Rising Committee sponsored by Center for Empowered Politics",
@@ -44,14 +44,14 @@
     ],
     "contributions_by_type": {
       "Committee": 35442.5,
-      "Individual": 132896.0,
-      "Unitemized": 11090.0,
+      "Individual": 132956.0,
+      "Unitemized": 11105.0,
       "Self Funding": 900.0,
       "Other (includes Businesses)": 2509.69
     },
     "contributions_by_origin": {
       "Out of State": 21960.0,
-      "Within Oakland": 56089.25,
+      "Within Oakland": 56149.25,
       "Within California": 93698.94
     },
     "contributions_by_employer": [
@@ -189,8 +189,8 @@
     "contributions_by_occupation": [
       {
         "name": "Retired/Not Employed",
-        "count": 236,
-        "total": 34218.0
+        "count": 239,
+        "total": 34278.0
       },
       {
         "name": "Attorney",
@@ -318,28 +318,30 @@
         "total": 45099.0
       }
     ],
-    "total_small_contributions": 19295.0,
+    "total_small_contributions": 19370.0,
     "expenditures_by_type": {
       "Not Stated": 10172.6,
       "Phone Banks": 16380.8,
       "Contribution": 100.0,
-      "Office Expenses": 5817.53,
+      "Office Expenses": 5870.33,
       "Fundraising Events": 465.92,
       "Campaign Consultants": 20000.0,
       "Meetings and Appearances": 5014.68,
       "Campaign Workers' Salaries": 9480.0,
-      "Campaign Paraphernalia/Misc.": 19119.67,
+      "Campaign Paraphernalia/Misc.": 24771.88,
       "Candidate Filing/Ballot Fees": 1415.91,
       "Campaign Literature and Mailings": 64252.81,
-      "Professional Services (Legal, Accounting)": 20851.5,
-      "Information Technology Costs (Internet, E-mail)": 32559.54,
+      "Professional Services (Legal, Accounting)": 21571.5,
+      "Information Technology Costs (Internet, E-mail)": 33223.64,
       "Transfer Between Committees of the Same Candidate/sponsor": 100.0
     },
     "supporting_by_type": {
       "Digital Ads Estimate $1,038.41": 1000.0,
-      "Voter Guide Digital Ads Estimate $1,038.41": 6.0,
+      "Voter Guide Digital Ads Estimate $1,038.41": 6.29,
       "Independent Expenditure Supporting/Opposing Others": 2113.9,
-      "Voter Guide Design and Production: Staff Time & Costs $1,038.41": 32.0
+      "Digital Advertisements (estimate) [Ads run 10/9/26-11/3/26]": 428.4,
+      "Voter Guide Design and Production: Staff Time & Costs $1,038.41": 32.12,
+      "Consulting for Digital Advertisements (estimate) [Ads run 10/9/26-11/3/26]": 856.8
     }
   },
   "opposing_money": {
@@ -350,7 +352,7 @@
 
     ]
   },
-  "total_contributions": 187838.19,
-  "total_expenditures": 206483.53,
+  "total_contributions": 187913.19,
+  "total_expenditures": 213748.91,
   "total_loans_received": 5000.0
 }

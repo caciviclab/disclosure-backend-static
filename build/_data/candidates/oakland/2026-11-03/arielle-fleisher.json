@@ -25,10 +25,10 @@
     "total_contributions": 55482.47,
     "total_expenditures": 11614.98,
     "total_loans_received": 0.0,
-    "total_supporting_independent": 24792.0,
+    "total_supporting_independent": 57662.9,
     "support_list": [
       {
-        "Total": 24792.0,
+        "Total": 57662.9,
         "Cand_ID": 1490303,
         "Filer_ID": "1466279",
         "Filer_NamL": "Empower Oakland Committee",
@@ -43,48 +43,53 @@
     },
     "contributions_by_origin": {
       "Out of State": 1003.47,
-      "Within Oakland": 39482.0,
-      "Within California": 10369.0
+      "Within Oakland": 39382.0,
+      "Within California": 10469.0
     },
     "contributions_by_employer": [
       {
         "name": "Consultant",
-        "count": 6,
-        "total": 1200.0
-      },
-      {
-        "name": "Product Manager",
-        "count": 4,
-        "total": 1200.0
+        "count": 13,
+        "total": 3360.0
       },
       {
         "name": "Attorney",
-        "count": 2,
-        "total": 1050.0
-      },
-      {
-        "name": "Chief Executive Officer/President",
-        "count": 2,
-        "total": 1000.0
+        "count": 7,
+        "total": 2250.0
       },
       {
         "name": "Operations",
+        "count": 3,
+        "total": 1900.0
+      },
+      {
+        "name": "Product Manager",
+        "count": 6,
+        "total": 1800.0
+      },
+      {
+        "name": "Chief Executive Officer/President",
+        "count": 3,
+        "total": 1150.0
+      },
+      {
+        "name": "sales",
+        "count": 3,
+        "total": 1150.0
+      },
+      {
+        "name": "Director",
         "count": 2,
         "total": 1000.0
       },
       {
-        "name": "Akimbo Health",
+        "name": "Advisor",
         "count": 1,
         "total": 900.0
       },
       {
         "name": "Data systems manager",
         "count": 2,
-        "total": 900.0
-      },
-      {
-        "name": "Director",
-        "count": 1,
         "total": 900.0
       },
       {
@@ -103,23 +108,13 @@
         "total": 900.0
       },
       {
-        "name": "Lubin Olson LLP",
-        "count": 2,
-        "total": 900.0
-      },
-      {
-        "name": "Moving state LLC",
-        "count": 1,
-        "total": 900.0
-      },
-      {
         "name": "Philanthropy",
         "count": 1,
         "total": 900.0
       },
       {
-        "name": "YouTube",
-        "count": 1,
+        "name": "Sustainability Coordinator",
+        "count": 2,
         "total": 900.0
       },
       {
@@ -128,17 +123,17 @@
         "total": 750.0
       },
       {
-        "name": "Rss",
-        "count": 1,
-        "total": 700.0
+        "name": "Marketing",
+        "count": 2,
+        "total": 750.0
       },
       {
-        "name": "Lighthouse Worldwide Solutions",
-        "count": 1,
-        "total": 650.0
+        "name": "Engineer",
+        "count": 3,
+        "total": 730.0
       },
       {
-        "name": "f5",
+        "name": "Director of Engineering",
         "count": 1,
         "total": 650.0
       },
@@ -153,17 +148,12 @@
         "total": 600.0
       },
       {
-        "name": "Oakland Jewish Alliance",
+        "name": "Operations Manager",
         "count": 1,
         "total": 518.0
       },
       {
-        "name": "Foresight",
-        "count": 1,
-        "total": 500.0
-      },
-      {
-        "name": "Great Question",
+        "name": "COO",
         "count": 1,
         "total": 500.0
       },
@@ -173,9 +163,19 @@
         "total": 500.0
       },
       {
+        "name": "Nonprofit",
+        "count": 1,
+        "total": 500.0
+      },
+      {
+        "name": "Technology",
+        "count": 1,
+        "total": 500.0
+      },
+      {
         "name": "Other",
-        "count": 105,
-        "total": 15452.47
+        "count": 83,
+        "total": 10362.47
       }
     ],
     "contributions_by_occupation": [
@@ -185,28 +185,18 @@
         "total": 11434.0
       },
       {
-        "name": "Operations Manager",
-        "count": 2,
-        "total": 1418.0
-      },
-      {
-        "name": "Attorney",
-        "count": 7,
-        "total": 1350.0
-      },
-      {
-        "name": "Consultant",
-        "count": 4,
-        "total": 1030.0
+        "name": "Self-Employed",
+        "count": 5,
+        "total": 1150.0
       },
       {
         "name": "University of California",
-        "count": 3,
-        "total": 1000.0
+        "count": 4,
+        "total": 1100.0
       },
       {
-        "name": "Advisor",
-        "count": 1,
+        "name": "Contra Costa County",
+        "count": 2,
         "total": 900.0
       },
       {
@@ -220,17 +210,22 @@
         "total": 900.0
       },
       {
-        "name": "Healthcare Consultant",
-        "count": 1,
-        "total": 900.0
-      },
-      {
         "name": "Lighthouse Inc.",
         "count": 1,
         "total": 900.0
       },
       {
+        "name": "Lubin Olson LLP",
+        "count": 2,
+        "total": 900.0
+      },
+      {
         "name": "Maven Learning Inc.",
+        "count": 1,
+        "total": 900.0
+      },
+      {
+        "name": "Moving state LLC",
         "count": 1,
         "total": 900.0
       },
@@ -255,29 +250,44 @@
         "total": 900.0
       },
       {
-        "name": "sales",
+        "name": "YouTube",
+        "count": 1,
+        "total": 900.0
+      },
+      {
+        "name": "f5",
         "count": 2,
         "total": 900.0
       },
       {
-        "name": "Director of Engineering",
+        "name": "Rss",
+        "count": 1,
+        "total": 700.0
+      },
+      {
+        "name": "Waymo",
+        "count": 2,
+        "total": 700.0
+      },
+      {
+        "name": "Lighthouse Worldwide Solutions",
         "count": 1,
         "total": 650.0
       },
       {
-        "name": "Engineer",
-        "count": 2,
-        "total": 630.0
-      },
-      {
-        "name": "Product Manager",
+        "name": "BECU",
         "count": 2,
         "total": 600.0
       },
       {
-        "name": "Waymo",
+        "name": "Google",
+        "count": 2,
+        "total": 550.0
+      },
+      {
+        "name": "Oakland Jewish Alliance",
         "count": 1,
-        "total": 600.0
+        "total": 518.0
       },
       {
         "name": "Abbott",
@@ -290,24 +300,14 @@
         "total": 500.0
       },
       {
-        "name": "BECU",
-        "count": 1,
-        "total": 500.0
-      },
-      {
-        "name": "COO",
-        "count": 1,
-        "total": 500.0
-      },
-      {
-        "name": "Contra Costa County",
+        "name": "Foresight",
         "count": 1,
         "total": 500.0
       },
       {
         "name": "Other",
-        "count": 106,
-        "total": 16092.47
+        "count": 108,
+        "total": 16602.47
       }
     ],
     "total_small_contributions": 5628.0,
@@ -320,7 +320,14 @@
     },
     "supporting_by_type": {
       "MON": 900.0,
-      "Mailer": 24792.0
+      "Mailer": 54303.13,
+      "DIGITAL ADS": 16063.64,
+      "TEXT MESSAGES": 543.54,
+      "Walk Piece Production (Estimate)": 500.0,
+      "Canvassing (estimate) [Canvassing from 10/17-11/3]": 1574.57,
+      "Independent Expenditure Supporting/Opposing Others": 5772.6,
+      "Digital Advertisements (estimate) [Ads run 10/9/26-11/3/26]": 428.4,
+      "Consulting for Digital Advertisements (estimate) [Ads run 10/9/26-11/3/26]": 856.8
     }
   },
   "opposing_money": {

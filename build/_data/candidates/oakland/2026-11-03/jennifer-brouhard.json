@@ -21,28 +21,35 @@
   "is_winner": null,
   "filer_id": 1492545,
   "supporting_money": {
-    "contributions_received": 13955.65,
-    "total_contributions": 13955.65,
-    "total_expenditures": 1682.22,
+    "contributions_received": 16740.65,
+    "total_contributions": 16740.65,
+    "total_expenditures": 3241.48,
     "total_loans_received": 0.0,
-    "total_supporting_independent": 7959.86,
+    "total_supporting_independent": 93312.44,
     "support_list": [
       {
-        "Total": 7959.86,
+        "Total": 87531.75,
         "Cand_ID": 1492545,
         "Filer_ID": "1345259",
         "Filer_NamL": "Oakland Education Association Political Action Committee",
         "election_name": "oakland-2026"
+      },
+      {
+        "Total": 5780.69,
+        "Cand_ID": 1492545,
+        "Filer_ID": "1332115",
+        "Filer_NamL": "Oakland Rising Committee sponsored by Center for Empowered Politics",
+        "election_name": "oakland-2026"
       }
     ],
     "contributions_by_type": {
-      "Individual": 11800.0,
-      "Unitemized": 1655.65,
+      "Individual": 14100.0,
+      "Unitemized": 2140.65,
       "Other (includes Businesses)": 500.0
     },
     "contributions_by_origin": {
-      "Within Oakland": 8350.0,
-      "Within California": 3950.0
+      "Within Oakland": 10250.0,
+      "Within California": 4350.0
     },
     "contributions_by_employer": [
       {
@@ -86,7 +93,27 @@
         "total": 500.0
       },
       {
+        "name": "Alameda County",
+        "count": 2,
+        "total": 350.0
+      },
+      {
+        "name": "CTA",
+        "count": 2,
+        "total": 200.0
+      },
+      {
+        "name": "City of Berkeley",
+        "count": 2,
+        "total": 200.0
+      },
+      {
         "name": "City of Oakland",
+        "count": 1,
+        "total": 200.0
+      },
+      {
+        "name": "National Union of Healthcare Workers",
         "count": 1,
         "total": 200.0
       },
@@ -101,6 +128,11 @@
         "total": 150.0
       },
       {
+        "name": "Adobe",
+        "count": 1,
+        "total": 100.0
+      },
+      {
         "name": "Alameda Labor Council",
         "count": 1,
         "total": 100.0
@@ -111,12 +143,12 @@
         "total": 100.0
       },
       {
-        "name": "CTA",
+        "name": "EBAYC",
         "count": 1,
         "total": 100.0
       },
       {
-        "name": "EBAYC",
+        "name": "Rural County Representatives of California",
         "count": 1,
         "total": 100.0
       },
@@ -139,13 +171,18 @@
         "name": "UCSF",
         "count": 1,
         "total": 100.0
+      },
+      {
+        "name": "Union of Concerned Scientists",
+        "count": 1,
+        "total": 100.0
       }
     ],
     "contributions_by_occupation": [
       {
         "name": "Retired/Not Employed",
-        "count": 19,
-        "total": 3650.0
+        "count": 24,
+        "total": 4800.0
       },
       {
         "name": "Teacher",
@@ -173,6 +210,11 @@
         "total": 900.0
       },
       {
+        "name": "Organizer",
+        "count": 4,
+        "total": 650.0
+      },
+      {
         "name": "Construction Worker",
         "count": 1,
         "total": 600.0
@@ -188,14 +230,19 @@
         "total": 500.0
       },
       {
-        "name": "Organizer",
-        "count": 3,
-        "total": 450.0
+        "name": "Councilmember",
+        "count": 2,
+        "total": 300.0
       },
       {
-        "name": "Councilmember",
+        "name": "Supervisor",
         "count": 1,
-        "total": 200.0
+        "total": 250.0
+      },
+      {
+        "name": "Analyst",
+        "count": 1,
+        "total": 100.0
       },
       {
         "name": "Analyst II",
@@ -203,7 +250,27 @@
         "total": 100.0
       },
       {
+        "name": "Associate Director",
+        "count": 1,
+        "total": 100.0
+      },
+      {
+        "name": "Attorney",
+        "count": 1,
+        "total": 100.0
+      },
+      {
+        "name": "Auditor",
+        "count": 1,
+        "total": 100.0
+      },
+      {
         "name": "Dean",
+        "count": 1,
+        "total": 100.0
+      },
+      {
+        "name": "Designer",
         "count": 1,
         "total": 100.0
       },
@@ -233,31 +300,49 @@
         "total": 100.0
       },
       {
-        "name": "Scientist",
+        "name": "Researcher",
+        "count": 1,
+        "total": 100.0
+      },
+      {
+        "name": "Other",
         "count": 1,
         "total": 100.0
       }
     ],
-    "total_small_contributions": 1755.65,
+    "total_small_contributions": 2290.65,
     "expenditures_by_type": {
-      "Campaign Literature and Mailings": 1059.22,
-      "Professional Services (Legal, Accounting)": 623.0
+      "Campaign Literature and Mailings": 2521.07,
+      "Professional Services (Legal, Accounting)": 623.0,
+      "Information Technology Costs (Internet, E-mail)": 97.41
     },
     "supporting_by_type": {
       "IKD": 117.17,
       "MON": 4400.0,
-      "Canvassing": 2236.0,
-      "Independent Expenditure Supporting/Opposing Others": 64962.69
+      "Mailer": 28921.45,
+      "Video Ads": 5000.0,
+      "Canvassing": 3061.2,
+      "Consulting": 600.0,
+      "Display Ads": 1055.0,
+      "Newspaper Ad": 1400.0,
+      "Newspaper Ads": 3750.0,
+      "Text Messages": 1026.13,
+      "Flyers & Canvassing": 1300.66,
+      "Voter Guide Ads $5,780.69": 1000.0,
+      "Independent Expenditure Supporting/Opposing Others": 105436.83
     }
   },
   "opposing_money": {
-    "opposing_expenditures": 23439.0,
+    "opposing_expenditures": 47908.25,
     "opposing_by_type": {
-      "Mailer": 23439.0
+      "Mailer": 46623.05,
+      "DIGITAL ADS": 2813.65,
+      "Digital Advertisements (estimate) [Ads run 10/9/26-11/3/26]": 428.4,
+      "Consulting for Digital Advertisements (estimate) [Ads run 10/9/26-11/3/26]": 856.8
     },
     "opposition_list": [
       {
-        "Total": 23439.0,
+        "Total": 47908.25,
         "Cand_ID": 1492545,
         "Filer_ID": "1466279",
         "Filer_NamL": "Empower Oakland Committee",
@@ -265,7 +350,7 @@
       }
     ]
   },
-  "total_contributions": 13955.65,
-  "total_expenditures": 1682.22,
+  "total_contributions": 16740.65,
+  "total_expenditures": 3241.48,
   "total_loans_received": 0.0
 }

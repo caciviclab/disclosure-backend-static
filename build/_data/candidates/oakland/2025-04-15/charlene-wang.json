@@ -21,14 +21,14 @@
   "is_winner": null,
   "filer_id": 1477604,
   "supporting_money": {
-    "contributions_received": 132614.93,
-    "total_contributions": 132614.93,
-    "total_expenditures": 120589.79,
+    "contributions_received": 133054.93,
+    "total_contributions": 133054.93,
+    "total_expenditures": 130149.65,
     "total_loans_received": 0.0,
-    "total_supporting_independent": 25167.0,
+    "total_supporting_independent": 25167.44,
     "support_list": [
       {
-        "Total": 25167.0,
+        "Total": 25167.44,
         "Cand_ID": 1477604,
         "Filer_ID": "1475408",
         "Filer_NamL": "A BETTER BAY AREA, SPONSORED BY CALIFORNIA ALLIANCE OF FAMILY OWNED BUSINESSES",
@@ -37,14 +37,14 @@
     ],
     "contributions_by_type": {
       "Committee": 18300.0,
-      "Individual": 102446.96,
-      "Unitemized": 5039.72,
+      "Individual": 102866.96,
+      "Unitemized": 5059.72,
       "Self Funding": 250.0,
       "Other (includes Businesses)": 6578.25
     },
     "contributions_by_origin": {
       "Out of State": 7797.25,
-      "Within Oakland": 70550.71,
+      "Within Oakland": 70970.71,
       "Within California": 49227.25
     },
     "contributions_by_employer": [
@@ -175,15 +175,15 @@
       },
       {
         "name": "Other",
-        "count": 179,
-        "total": 40597.86
+        "count": 180,
+        "total": 40697.86
       }
     ],
     "contributions_by_occupation": [
       {
         "name": "Retired/Not Employed",
-        "count": 154,
-        "total": 39362.6
+        "count": 158,
+        "total": 39682.6
       },
       {
         "name": "Attorney",
@@ -307,17 +307,17 @@
       },
       {
         "name": "Other",
-        "count": 109,
-        "total": 22790.5
+        "count": 110,
+        "total": 22890.5
       }
     ],
-    "total_small_contributions": 5864.47,
+    "total_small_contributions": 6004.47,
     "expenditures_by_type": {
       "Phone Banks": 6302.08,
       "Contribution": 100.0,
-      "Office Expenses": 2698.75,
+      "Office Expenses": 2935.61,
       "Fundraising Events": 605.92,
-      "Campaign Consultants": 10800.0,
+      "Campaign Consultants": 20123.0,
       "Meetings and Appearances": 7000.0,
       "Campaign Workers' Salaries": 16860.56,
       "Campaign Paraphernalia/Misc.": 23247.85,
@@ -329,12 +329,14 @@
     },
     "supporting_by_type": {
       "MON": 600.0,
-      "MAILER": 36192.0,
+      "MAILER": 50167.7,
       "WEBSITE": 2000.0,
       "DIGITAL ADS": 70000.0,
-      "TEXT MESSAGES": 2950.0,
+      "TEXT MESSAGES": 2950.44,
       "PRODUCTION FOR DIGITAL ADS": 8823.0,
-      "Independent Expenditure Supporting/Opposing Others": 2672.15
+      "Independent Expenditure Supporting/Opposing Others": 2672.15,
+      "Digital Advertisements (estimate) [Ads run 10/9/26-11/3/26]": 428.4,
+      "Consulting for Digital Advertisements (estimate) [Ads run 10/9/26-11/3/26]": 856.8
     }
   },
   "opposing_money": {
@@ -352,7 +354,7 @@
       }
     ]
   },
-  "total_contributions": 132614.93,
-  "total_expenditures": 120589.79,
+  "total_contributions": 133054.93,
+  "total_expenditures": 130149.65,
   "total_loans_received": 0.0
 }

@@ -8,30 +8,30 @@
   "voters_edge_url": null,
   "contributions_by_region": [
     {
-      "amount": 5000.0,
+      "amount": 16000.0,
       "locale": "Out of State"
     },
     {
-      "amount": 65000.0,
+      "amount": 139000.0,
       "locale": "Within California"
     },
     {
-      "amount": 305000.0,
+      "amount": 338098.02,
       "locale": "Within Oakland"
     }
   ],
   "contributions_by_type": [
     {
       "type": "Committee",
-      "amount": 305000.0
+      "amount": 330000.0
     },
     {
       "type": "Individual",
-      "amount": 65000.0
+      "amount": 83000.0
     },
     {
       "type": "Other (includes Businesses)",
-      "amount": 5000.0
+      "amount": 80098.02
     }
   ],
   "supporting_organizations": [
@@ -39,8 +39,8 @@
       "id": "1494729",
       "name": "Committee for a Strong, Accountable Oakland: Yes on EE",
       "payee": "Committee for a Strong, Accountable Oakland: Yes on EE",
-      "amount": 28589.97
+      "amount": 191963.19
     }
   ],
-  "total_contributions": 375000.0
+  "total_contributions": 493098.02
 }

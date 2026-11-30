@@ -1,52 +1,44 @@
 {
-  "total_contributions": 1440346.47,
+  "total_contributions": 1693393.41,
   "total_contributions_by_source": {
-    "Out of State": 54318.69,
-    "Within Oakland": 830872.05,
-    "Within California": 491964.72
+    "Out of State": 85536.8,
+    "Within Oakland": 922773.07,
+    "Within California": 608299.71
   },
   "contributions_by_type": {
-    "Committee": 452783.94,
-    "Individual": 849012.93,
-    "Unitemized": 58591.01,
+    "Committee": 501483.94,
+    "Individual": 961409.03,
+    "Unitemized": 65783.83,
     "Self Funding": 3352.71,
-    "Other (includes Businesses)": 72005.88
+    "Other (includes Businesses)": 150363.9
   },
   "most_expensive_races": [
-    {
-      "slug": "mayor",
-      "type": "office",
-      "title": "Mayor",
-      "amount": 389886.49
-    },
     {
       "slug": "charter-amendment-measure",
       "type": "referendum",
       "title": "Measure EE",
-      "amount": 375000.0
+      "amount": 493098.02
+    },
+    {
+      "slug": "mayor",
+      "type": "office",
+      "title": "Mayor",
+      "amount": 454849.49
     },
     {
       "slug": "city-council-district-2",
       "type": "office",
       "title": "City Council District 2",
-      "amount": 176342.08
+      "amount": 197951.39
     }
   ],
   "largest_small_proportion": [
-    {
-      "slug": "leana-powell",
-      "type": "office",
-      "title": "Oakland November 3rd, 2026 General Election",
-      "candidate": "LeAna Powell",
-      "proportion": 0.18,
-      "office_title": "School Board District 6"
-    },
     {
       "slug": "nate-adams",
       "type": "office",
       "title": "Oakland November 3rd, 2026 General Election",
       "candidate": "Nate Adams",
-      "proportion": 0.16,
+      "proportion": 0.19,
       "office_title": "City Council District 2"
     },
     {
@@ -56,23 +48,31 @@
       "candidate": "Mindy Pechenuk",
       "proportion": 0.16,
       "office_title": "Mayor"
+    },
+    {
+      "slug": "leana-powell",
+      "type": "office",
+      "title": "Oakland November 3rd, 2026 General Election",
+      "candidate": "LeAna Powell",
+      "proportion": 0.15,
+      "office_title": "School Board District 6"
     }
   ],
   "largest_independent_expenditures": [
     {
       "name": "Empower Oakland Committee",
       "election_name": "oakland-2026",
-      "total_spending": 50986.0
+      "total_spending": 131608.09
+    },
+    {
+      "name": "Oakland Education Association Political Action Committee",
+      "election_name": "oakland-2026",
+      "total_spending": 124664.36
     },
     {
       "name": "Citizens For A Brighter Oakland Future - Barbara Lee for Mayor 2025",
       "election_name": "oakland-2026",
       "total_spending": 13150.0
-    },
-    {
-      "name": "Oakland Education Association Political Action Committee",
-      "election_name": "oakland-2026",
-      "total_spending": 9769.65
     }
   ],
   "top_contributors": [
@@ -157,7 +157,7 @@
       "name": "Building and Construction Trades Council of Alameda County PAC",
       "type": "Office",
       "election_name": "oakland-2026",
-      "total_spending": 5250.0
+      "total_spending": 7050.0
     },
     {
       "name": "North Coast States Regional Council of Carpenters Power PAC",
