@@ -202,17 +202,41 @@ no row loaded twice):
 legacy output, 2,252 of the sync path's files are byte-identical, 19 differ
 only in the order of a list, 29 only by less than a dollar, and 54 differ in
 substance, for the reasons below. The full path's output differs from the sync
-path's in 3 files.
+path's in 3 files: Loren Taylor's, where the full path is missing a report
+(below), and those of two November 2018 measures, where the sync path counts
+part of a duplicate filing twice (question 1). That was before committee
+1479418 was added to the committees sheet. Its page, the April 2025 election
+page and `totals.json` now differ too, because of the same missing report.
 
 ### Where V2 and the export disagree
 
 - **Form 496 amounts.** The export rounds them to whole dollars; V2 has the
-  cents. That accounts for the sub-dollar differences, and for the largest
-  one: `candidate_expenditures_by_type` drops a Form 496 expenditure when
-  Schedule D has the same amount, which never matches a rounded amount. Loren
-  Taylor's 2025 supporting total by type is 401,830 from the export and
-  310,082 from V2, because the export's figure counts those expenditures
-  twice.
+  cents. That accounts for the sub-dollar differences.
+- **A report the full pull does not get.** REST does not list the report of
+  committee 1479418 (Responsible Leadership for Oakland: Elect Loren Taylor
+  for Mayor 2025) for January 1 to March 29, 2025. The sync feed has it, and
+  the export has a later amendment of it with the same totals (question 1). It
+  has 10 contributions (177,248.00), 5 Schedule D rows (91,748.19) and 5
+  Schedule E rows (95,520.00). This is what it changes for Loren Taylor in
+  2025. The nightly build uses the full path:
+
+  | | full | sync |
+  |---|---|---|
+  | independent expenditures in `supporting_by_type` (the export agrees with sync) | 310,082.00 | 401,830.19 |
+  | `total_supporting_independent` | 373,837.00 | 465,585.19 |
+  | the committee's amount in `support_list` | 279,033.36 | 370,781.55 |
+
+  The last two include the committee only because it was added to the
+  committees sheet on November 30, 2026; before that, `support_list` left it
+  out and `total_supporting_independent` was 94,803.64 from either path.
+  `supporting_by_type` does not use the sheet. With the full path, the
+  committee's own page (7 contributions instead of 17) and its donors' and its
+  own totals on the April 2025 election page are short as well.
+
+  REST does return the same 91,748.19 as five Form 496 rows, but
+  `bin/remove_duplicate_transactions` deletes them. It treats any Form 460 the
+  committee filed for a later period as covering them, without checking that
+  the report's period includes their dates.
 - **A report amended to change its period.** The export has both the original
   and the amendment, and `remove_duplicate_transactions` cannot tell they are
   the same report because it matches on the period. V2 knows they are one
@@ -238,9 +262,13 @@ path's in 3 files.
 ## Questions for NetFile
 
 1. Four filings arrive through the sync feed with no `Deleted` activity but are
-   not listed by `/filing/v101/filings`. One is an exact copy of a filing that
-   is listed, so the sync path loads its rows twice. For another the export has
-   a later amendment that neither interface returns.
+   not listed by `/filing/v101/filings`. Two have no current transactions.
+   The transactions of one (committee 1410943, September 23 to October 20,
+   2018) exactly match those of a filing that is listed. The sync path loads
+   them twice, which adds 230,032.21 to that committee's amount opposing each
+   of two measures. The other (committee 1479418, January 1 to March 29, 2025)
+   is the only copy of its report, so the full path does not have it. The
+   export has a later amendment of that one that neither interface returns.
 2. For 8 filings (activity `MetaReplaced` or `ContentsChanged`) the filing's
    `amendmentSequence` is ahead of the cover page's, and the newest element
    activity is older than the newest filing activity. For two of them
@@ -256,6 +284,7 @@ path's in 3 files.
 
 ## Still to do
 
-- Until question 1 is answered, sync-mode loads include filings the REST
-  listing does not have (one of them a duplicate); the full pull does not.
+- Until question 1 is answered, neither path is completely right: the full
+  pull is missing one report, and sync-mode loads count part of a duplicate
+  filing twice.
 - Loosen the `dbschema` columns the load report flags (`Payee_Zip4` first).
