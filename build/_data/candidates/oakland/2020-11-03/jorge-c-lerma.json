@@ -21,8 +21,8 @@
   "is_winner": false,
   "filer_id": 1427022,
   "supporting_money": {
-    "contributions_received": 33865.0,
-    "total_contributions": 33865.0,
+    "contributions_received": 33990.0,
+    "total_contributions": 33990.0,
     "total_expenditures": 33249.37,
     "total_loans_received": 2500.0,
     "total_supporting_independent": 0.0,
@@ -30,20 +30,20 @@
 
     ],
     "contributions_by_type": {
-      "Individual": 27540.0,
-      "Unitemized": 2525.0,
+      "Individual": 27740.0,
+      "Unitemized": 2450.0,
       "Other (includes Businesses)": 1300.0
     },
     "contributions_by_origin": {
       "Out of State": 550.0,
-      "Within Oakland": 18865.0,
+      "Within Oakland": 19065.0,
       "Within California": 9425.0
     },
     "contributions_by_employer": [
       {
         "name": "Self-Employed",
-        "count": 12,
-        "total": 3510.0
+        "count": 13,
+        "total": 3710.0
       },
       {
         "name": "City of Oakland",
@@ -101,6 +101,11 @@
         "total": 600.0
       },
       {
+        "name": "TRiO Plus",
+        "count": 3,
+        "total": 550.0
+      },
+      {
         "name": "Acacia Partners",
         "count": 1,
         "total": 500.0
@@ -118,11 +123,6 @@
       {
         "name": "RCR Inc",
         "count": 1,
-        "total": 500.0
-      },
-      {
-        "name": "TRiO Plus",
-        "count": 2,
         "total": 500.0
       },
       {
@@ -167,8 +167,8 @@
       },
       {
         "name": "Other",
-        "count": 36,
-        "total": 3915.0
+        "count": 35,
+        "total": 3865.0
       }
     ],
     "contributions_by_occupation": [
@@ -178,14 +178,14 @@
         "total": 7475.0
       },
       {
+        "name": "Self-Employed",
+        "count": 5,
+        "total": 2090.0
+      },
+      {
         "name": "Consultant",
         "count": 5,
         "total": 2010.0
-      },
-      {
-        "name": "Self-Employed",
-        "count": 4,
-        "total": 1890.0
       },
       {
         "name": "Attorney",
@@ -194,8 +194,8 @@
       },
       {
         "name": "Chief Executive Officer/President",
-        "count": 6,
-        "total": 1725.0
+        "count": 7,
+        "total": 1775.0
       },
       {
         "name": "Owner",
@@ -299,17 +299,17 @@
       },
       {
         "name": "Other",
-        "count": 27,
-        "total": 2760.0
+        "count": 26,
+        "total": 2710.0
       }
     ],
-    "total_small_contributions": 3385.0,
+    "total_small_contributions": 3310.0,
     "expenditures_by_type": {
       "Not Stated": 26579.86,
       "Campaign Consultants": 2000.0,
       "Campaign Literature and Mailings": 8675.62,
       "Professional Services (Legal, Accounting)": 6420.0,
-      "Information Technology Costs (Internet, E-mail)": 3229.65,
+      "Information Technology Costs (Internet, E-mail)": 3168.95,
       "Transfer Between Committees of the Same Candidate/sponsor": 3000.0
     },
     "supporting_by_type": {
@@ -323,7 +323,7 @@
 
     ]
   },
-  "total_contributions": 33865.0,
+  "total_contributions": 33990.0,
   "total_expenditures": 33249.37,
   "total_loans_received": 2500.0
 }

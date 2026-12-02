@@ -7,10 +7,11 @@ The `disclosure-backend-static` repo is the backend powering [Open Disclosure Ca
 
 It was created in haste running up to the 2016 election, and thus is engineered around a "get it done" philosophy. At that time, we had already designed an API and built (most of) a frontend; this repo was created to implement those as quickly as possible.
 
-This project implements a basic ETL pipeline to download the Oakland netfile
-data, download the CSV human-curated data for Oakland, and combine the two. The
-output is a directory of JSON files which mimic the existing API structure so
-no client code changes will be required.
+This project implements a basic ETL pipeline to download Oakland's campaign
+finance filings from NetFile's V2 Campaign API, download the CSV human-curated
+data for Oakland, and combine the two. The output is a directory of JSON files
+which mimic the existing API structure so no client code changes will be
+required.
 
 ## Prerequisites
 
@@ -84,19 +85,45 @@ This repository is also configured to run within a Docker container. This is sim
 
 ## Running
 
-Download the raw data files. You only need to run this once in a while to get
-the latest data.
+### NetFile credentials
+
+`make download` needs a NetFile API key and secret in the environment as
+`NETFILE_API_KEY` and `NETFILE_API_SECRET`. Ask a project maintainer for them.
+Never commit them: keep them in a file outside the repository, for example
+`~/.netfile-v2.env`,
+
+    export NETFILE_API_KEY=...
+    export NETFILE_API_SECRET=...
+
+and load it in the shell you run `make` from:
+
+    $ source ~/.netfile-v2.env
+
+In Codespaces, add them as Codespaces secrets for this repository (GitHub →
+Settings → Codespaces). The nightly Travis build has its own copy in the
+Travis repository settings.
+
+Without credentials you can still work from the nightly build's data; see
+[Starting from the nightly build's data](#starting-from-the-nightly-builds-data).
+
+### Building the data
 
     $ make download
-
-Import the data into the database for easier processing. You only need to run
-this after you've downloaded new data.
-
     $ make import
-
-Run the calculators. Everything is output into the "build" folder.
-
     $ make process
+
+- `make download` fetches candidates, committees, ballot measures and elections
+  from Google Sheets into `downloads/csv`, and brings the copy of NetFile's
+  data kept in the database up to date. The first time it takes about 4
+  minutes, because it replays the whole history of Oakland's filings; after
+  that it fetches only what has changed and takes seconds.
+- `make import` builds the tables the calculators read (`A-Contributions`,
+  `Summary`, ...) from what was downloaded. It stops with an error if no
+  download has finished yet.
+- `make process` runs the calculators. Everything is output into the `build`
+  folder.
+
+Run all three again whenever you want newer data.
 
 Optionally, reindex the build outputs into Algolia. (Reindexing requires the
 ALGOLIASEARCH_APPLICATION_ID and ALGOLIASEARCH_API_KEY environment variables).
@@ -107,11 +134,60 @@ If you want to serve the static JSON files via a local web server:
 
     $ make run
 
+### How the NetFile data is kept
+
+The copy of NetFile's data lives in the database itself, next to the tables
+`make import` builds: `DATABASE_NAME`, `disclosure-backend` unless you set it.
+`make clean` only removes downloaded files, so it leaves the copy alone.
+
+- `make download` keeps the copy current from NetFile's sync feed. NetFile
+  remembers how far your copy has been read, so the copy has to survive from
+  one run to the next. `make recreatedb` and `make import-cached` delete it,
+  and the next `make download` starts over (about 4 minutes again).
+- Each database syncs through a NetFile subscription of its own, named
+  automatically from your Postgres server and the database name, so people
+  sharing one API key do not get in each other's way. To see it:
+
+      $ bundle exec ruby bin/netfile-v2 status
+
+- Don't load a copy of someone else's database with the NetFile data in it:
+  sync refuses a copy that came from another database or machine. To throw
+  the copy away and start over:
+
+      $ bundle exec ruby bin/netfile-v2 sync --reset
+
+- `V2_MODE=full` downloads everything again with ordinary paged queries
+  (about 12 minutes) and keeps nothing from one run to the next. The nightly
+  Travis build uses it, because its machine starts empty every night:
+
+      $ make download import process V2_MODE=full
+
+- To work in another database, pass its name to every step, for example
+  `make download import process DATABASE_NAME=disclosure-backend-test`. It is
+  created if it does not exist.
+
+[netfile_v2/README.md](netfile_v2/README.md) explains how the download and
+import work and how the result compares with NetFile's old Excel export.
+
+### Starting from the nightly build's data
+
+The nightly build uploads its database. To start from the one that produced
+the `build` directory you have checked out, instead of downloading (no NetFile
+credentials needed):
+
+    $ make download-cached import-cached
+    $ make process
+
+`import-cached` replaces your database with the nightly one, which has the
+tables `make import` builds but not the copy of NetFile's data. Don't run
+`make import` straight after it (it will stop with an error); the next
+`make download` starts the copy over.
+
 ## Developing
 
 ### Maintaining database schema
 
-When `make import` is run, a number of postgres tables are created for importing the downloaded data.  The schema of these tables are explicitly defined in the `dbschema` directory and may have to be updated in the future to accommodate future data.  Columns that hold string data may not be sized large enough for future data.  For example, if a name column accepts names of at most 20 characters and in the future, we have data where the name is 21 characters long, the data import will fail.  When this occurs, we will have to update the corresponding schema file in `dbschema` to support more characters.  Simply make the change and re-run `make import` to verify that it succeeds.
+When `make import` is run, a number of postgres tables are created for importing the downloaded data.  The schema of these tables are explicitly defined in the `dbschema` directory and may have to be updated in the future to accommodate future data.  Columns that hold string data may not be sized large enough for future data.  For example, if a name column accepts names of at most 20 characters and in the future, we have data where the name is 21 characters long, the value does not fit.  The import does not stop for this: it leaves that value out (or the whole row, if the column is `NOT NULL`) and lists what did not fit, table by table, in the report it prints at the end.  When the report shows values that do not fit, update the corresponding schema file in `dbschema`, then re-run `make import` and check that the report no longer lists them.
 
 ### Checking output data changes
 
@@ -231,7 +307,25 @@ wget: command not found
 ```
 Run `brew install wget`.
 
+```
+Set NETFILE_API_KEY and NETFILE_API_SECRET in the environment.
+```
+See [NetFile credentials](#netfile-credentials).
+
+```
+the sync store belongs to subscription "...", but this database syncs as "..."
+```
+The NetFile data in the database was copied from another database or machine.
+Run `bundle exec ruby bin/netfile-v2 sync --reset` and then `make download`
+again; it starts over.
+
 **During `make import`**
+
+```
+the sync store in disclosure-backend has no finished download from NetFile, so there is nothing to import
+```
+Run `make download` first, with the same `V2_MODE`. After `make import-cached`
+you can go straight to `make process` instead.
 
 It appears there is a problem on Macintosh systems using the Apple Chips.
 ```

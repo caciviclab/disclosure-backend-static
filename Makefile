@@ -1,7 +1,17 @@
-.PHONY: download clean import run
+.PHONY: download clean import process run v2-download v2-import
 
 DATABASE_NAME?=disclosure-backend
 CSV_PATH?=downloads/csv
+
+# Campaign finance data comes from NetFile's V2 Campaign API; see
+# netfile_v2/README.md. V2_MODE picks how it is fetched:
+#   sync  (the default) keeps a local copy current from NetFile's sync feed:
+#         much faster after the first run, but the copy in the database is
+#         the state, so it has to survive from one run to the next.
+#   full  re-downloads everything with paged REST queries and keeps no state
+#         between runs. The nightly Travis build sets V2_MODE=full, because
+#         its machine starts empty every night.
+V2_MODE?=sync
 
 CD := $(shell pwd)
 WGET=bin/wget-wrapper --no-verbose --tries=3
@@ -15,7 +25,8 @@ clean:
 process: process.rb
 	# todo: remove RUBYOPT variable when activerecord fixes deprecation warnings
 	echo 'delete from calculations;'| psql $(DATABASE_NAME)
-	rm -rf build && RUBYOPT="-W:no-deprecated -W:no-experimental" bundle exec ruby process.rb
+	rm -rf build && DATABASE_NAME=$(DATABASE_NAME) RUBYOPT="-W:no-deprecated -W:no-experimental" \
+		bundle exec ruby process.rb
 	bin/report-schema $(DATABASE_NAME)
 	bin/report-candidates
 	$(MAKE) create-digests
@@ -33,41 +44,29 @@ download-cached:
 		git log --author 'OpenDisclosure Deploybot' -n1 --pretty=format:%aI | cut -d"T" -f1 \
 	).tar.gz" | tar xz
 
+# NetFile's raw store (the nf_* schemas, about 350 MB from a full pull) stays
+# out of the cache, which only needs the tables `make import` builds.
 upload-cache:
 	mkdir -p downloads/cached-db/
-	pg_dump $(DATABASE_NAME) > downloads/cached-db/$(DATABASE_NAME).sql
+	pg_dump --exclude-schema='nf_*' --exclude-schema=legacy $(DATABASE_NAME) \
+		> downloads/cached-db/$(DATABASE_NAME).sql
 	tar czf - downloads/csv downloads/static downloads/cached-db \
 		| aws s3 cp - s3://odca-data-cache/$(shell date +%Y-%m-%d).tar.gz --acl public-read
 
-download: download-spreadsheets \
-	download-COAK-2013 \
-	download-COAK-2014 download-COAK-2015 download-COAK-2016 \
-	download-COAK-2017 download-COAK-2018 \
-	download-COAK-2019 download-COAK-2020 \
-	download-COAK-2021 download-COAK-2022 \
-	download-COAK-2023 download-COAK-2024 \
-	download-COAK-2025 download-COAK-2026
+download: download-spreadsheets v2-download
 
-download-SFO-%:
-	mkdir -p downloads/raw
-	$(WGET) http://public.netfile.com/pub2/excel/SFOBrowsable/efile_SFO_$(subst download-SFO-,,$@).zip -O \
-		downloads/raw/efile_SFO_$(subst download-SFO-,,$@).zip
-	unzip -p downloads/raw/efile_SFO_$(subst download-SFO-,,$@).zip > downloads/raw/efile_SFO_$(subst download-SFO-,,$@).xlsx
-	ruby ssconvert.rb downloads/raw/efile_SFO_$(subst download-SFO-,,$@).xlsx 'downloads/csv/efile_SFO_$(subst download-SFO-,,$@)_%{sheet}.csv'
+# Fetches NetFile's data into the nf_$(V2_MODE) schema of $(DATABASE_NAME),
+# creating the database if need be. Needs NETFILE_API_KEY and
+# NETFILE_API_SECRET in the environment.
+v2-download:
+	DATABASE_NAME=$(DATABASE_NAME) bundle exec ruby bin/netfile-v2 $(V2_MODE)
 
-download-COAK-%:
-	mkdir -p downloads/raw
-	$(WGET) http://public.netfile.com/pub2/excel/COAKBrowsable/efile_newest_COAK_$(subst download-COAK-,,$@).zip -O \
-		downloads/raw/efile_COAK_$(subst download-COAK-,,$@).zip
-	unzip -p downloads/raw/efile_COAK_$(subst download-COAK-,,$@).zip > downloads/raw/efile_COAK_$(subst download-COAK-,,$@).xlsx
-	ruby ssconvert.rb downloads/raw/efile_COAK_$(subst download-COAK-,,$@).xlsx 'downloads/csv/efile_COAK_$(subst download-COAK-,,$@)_%{sheet}.csv'
+import: v2-import
 
-download-BRK-%:
-	ruby ssconvert.rb downloads/static/efile_BRK_$(subst download-BRK-,,$@).xlsx 'downloads/csv/efile_BRK_$(subst download-BRK-,,$@)_%{sheet}.csv'
-
-import: recreatedb
-	$(MAKE) do-import-spreadsheets
-	$(MAKE) import-data
+# Builds the tables process.rb reads ("A-Contributions", "Summary", ...) from
+# what v2-download fetched, after loading the CSVs from download-spreadsheets.
+v2-import:
+	DATABASE_NAME=$(DATABASE_NAME) bundle exec ruby bin/netfile-v2 load $(V2_MODE)
 
 import-cached: recreatedb
 	cat downloads/cached-db/$(DATABASE_NAME).sql | psql $(DATABASE_NAME)
@@ -115,6 +114,9 @@ do-import-spreadsheets:
 	csvsql --db postgresql:///$(DATABASE_NAME) --insert --no-create --no-inference downloads/csv/elections.csv
 	echo 'ALTER TABLE "elections" ADD COLUMN id SERIAL PRIMARY KEY;' | psql $(DATABASE_NAME)
 
+# Loads the transaction tables from CSV files in $(CSV_PATH), as the import
+# from the Excel export did. The specs import their fixtures this way
+# (spec/helpers/import_test_case.rb).
 import-data: 496 497 A-Contributions B1-Loans B2-Loans C-Contributions \
 	D-Expenditure E-Expenditure F-Expenses F461P5-Expenditure F465P3-Expenditure \
 	F496P3-Contributions G-Expenditure H-Loans I-Contributions Summary
@@ -138,21 +140,21 @@ suggest-aliases:
 	DATABASE_NAME=$(DATABASE_NAME) ./bin/import-file $(CSV_PATH) $@
 
 downloads/csv/candidates.csv:
-	mkdir -p downloads/csv downloads/raw
+	mkdir -p downloads/csv
 	$(WGET) -O- \
 		'https://docs.google.com/spreadsheets/d/e/2PACX-1vRZNbqOzI3TlelO3OSh7QGC1Y4rofoRPs0TefWDLJvleFkaXq_6CSWgX89HfxLYrHhy0lr4QqUEryuc/pub?gid=0&single=true&output=csv' | \
 	sed -e '1s/ /_/g' | \
 	sed -e '1s/[^a-zA-Z,_]//g' > $@
 
 downloads/csv/office_elections.csv:
-	mkdir -p downloads/csv downloads/raw
+	mkdir -p downloads/csv
 	$(WGET) -O- \
 		'https://docs.google.com/spreadsheets/d/e/2PACX-1vRZNbqOzI3TlelO3OSh7QGC1Y4rofoRPs0TefWDLJvleFkaXq_6CSWgX89HfxLYrHhy0lr4QqUEryuc/pub?gid=585313505&single=true&output=csv' | \
 	sed -e '1s/ /_/g' | \
 	sed -e '1s/[^a-zA-Z,_]//g' > $@
 
 downloads/csv/referendums.csv:
-	mkdir -p downloads/csv downloads/raw
+	mkdir -p downloads/csv
 	$(WGET) -O- \
 		'https://docs.google.com/spreadsheets/d/e/2PACX-1vRZNbqOzI3TlelO3OSh7QGC1Y4rofoRPs0TefWDLJvleFkaXq_6CSWgX89HfxLYrHhy0lr4QqUEryuc/pub?gid=608094632&single=true&output=csv' | \
 	sed -e '1s/ /_/g' | \

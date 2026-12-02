@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Shows how one NetFile V2 filing's metadata, filing activities and cover
+# pages line up. These three GETs are what show a filing whose metadata names
+# a later amendment than the content V2 serves for it.
+#
+# Usage: bin/netfile-v2-filing FILING_NID [OUTPUT_DIR]
+#   e.g. bin/netfile-v2-filing 32ba3c4d-71c9-4e1f-81a0-a1f5e87324e3
+#
+# Needs NETFILE_API_KEY and NETFILE_API_SECRET in the environment; NETFILE_AID
+# defaults to COAK. Prints a summary and saves the full responses to
+# OUTPUT_DIR (default .local/netfile-v2/filings/FILING_NID, which git
+# ignores). The cover pages include filers' phone numbers and email
+# addresses, so keep those files private.
+set -euo pipefail
+
+filing=${1:?usage: $0 FILING_NID [OUTPUT_DIR]}
+: "${NETFILE_API_KEY:?set NETFILE_API_KEY}" "${NETFILE_API_SECRET:?set NETFILE_API_SECRET}"
+aid=${NETFILE_AID:-COAK}
+base=https://netfile.com/api/campaign
+out=${2:-$(cd "$(dirname "$0")/.." && pwd)/.local/netfile-v2/filings/$filing}
+mkdir -p "$out"
+
+# GET $base$path?aid=$aid&NAME=VALUE... Credentials go to curl on stdin, so
+# they don't show up in the process list.
+get() {
+  local path=$1
+  shift
+  local args=(--data-urlencode "aid=$aid")
+  local param
+  for param in "$@"; do args+=(--data-urlencode "$param"); done
+  printf 'user = "%s:%s"\n' "$NETFILE_API_KEY" "$NETFILE_API_SECRET" |
+    curl --silent --show-error --fail-with-body --config - \
+      --header 'Accept: application/json' --get "$base$path" "${args[@]}"
+}
+
+# The list endpoints page; one filing never comes close to 1000 rows.
+warn_if_paged() {
+  if [ "$(jq '.hasNextPage' "$1")" = true ]; then
+    echo "warning: $1 has more pages than were fetched" >&2
+  fi
+}
+
+get "/filing/v101/filings/$filing" >"$out/filing.json"
+get /filing/v101/filing-activities "FilingNid=$filing" limit=1000 >"$out/activities.json"
+get /filing/v101/filing-elements "FilingNid=$filing" ElementClassification=Cover limit=1000 >"$out/covers.json"
+warn_if_paged "$out/activities.json"
+warn_if_paged "$out/covers.json"
+
+table() { column -t -s $'\t'; }
+
+echo "== 1. GET /filing/v101/filings/$filing"
+jq -r '
+  "committee          \(.filerMeta.commonName)",
+  "form               \(.filingMeta.specificationKey), \(.filingMeta.startDate) to \(.filingMeta.endDate)",
+  "filingVersion      \(.filingVersion)",
+  "last activity      \(.filingActivityType)",
+  "amendmentSequence  \(.filingMeta.amendmentSequence // 0)",
+  "legalFilingDate    \(.filingMeta.legalFilingDate)"' "$out/filing.json"
+
+echo
+echo "== 2. GET /filing/v101/filing-activities?FilingNid=$filing"
+jq -r '
+  ["publishSequence", "created", "activity", "filingVersion", "amendment", "legalFilingDate"],
+  (.results | sort_by(.publishSequence)[] | .filingSnapshot as $s |
+    [.publishSequence, .creationDate[0:16], .filingActivityType, $s.filingVersion,
+     ($s.filingMeta.amendmentSequence // 0), $s.filingMeta.legalFilingDate])
+  | @tsv' "$out/activities.json" | table
+
+echo
+echo "== 3. GET /filing/v101/filing-elements?FilingNid=$filing&ElementClassification=Cover"
+jq -r '
+  ["status", "lastTouchedBy", "elementVersion", "coverAmendment", "coverFilingDate"],
+  (.results | sort_by(-(.elementModel.amendmentSequenceNumber // 0))[] |
+    [.elementActivityType, .filingActivityType, .elementVersion,
+     .elementModel.amendmentSequenceNumber, .elementModel.filingDate[0:10]])
+  | @tsv' "$out/covers.json" | table
+
+meta=$(jq '.filingMeta.amendmentSequence // 0' "$out/filing.json")
+cover=$(jq -r '[.results[] | select(.elementActivityType == "Filed") | .elementModel.amendmentSequenceNumber]
+               | if length == 0 then "none" else (max | tostring) end' "$out/covers.json")
+echo
+if [ "$cover" = none ]; then
+  echo "No current (Filed) cover; the metadata says amendment $meta."
+elif [ "$cover" = "$meta" ]; then
+  echo "The metadata and the current cover agree: amendment $meta."
+else
+  echo "The metadata says amendment $meta, but the current cover says amendment $cover."
+fi
+echo "Full responses: $out"

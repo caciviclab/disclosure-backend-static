@@ -1,0 +1,64 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Fetches campaign finance data from NetFile's V2 Campaign API and builds the
+# tables process.rb reads. `make download import` runs it; see
+# netfile_v2/README.md.
+#
+# Usage: bundle exec ruby bin/netfile-v2 COMMAND [options]
+#
+#   full              rebuild the "full" store with paged REST queries
+#   sync              bring the "sync" store up to date from the sync feed
+#                     (the first run replays the agency's whole history)
+#   sync --reset      cancel the sync subscription and drop the sync store
+#   load MODE         build the tables process.rb reads from a store (full|sync)
+#   status            row counts and last-run details for both stores
+#   compare-stores    differences between the full and sync stores
+#   compare-legacy [--examples] [TABLE...]
+#                     loaded tables against a database imported from the old
+#                     Excel export (LEGACY_DATABASE_NAME)
+#
+# Needs NETFILE_API_KEY and NETFILE_API_SECRET in the environment for the
+# commands that talk to NetFile (full, sync). Everything is kept in
+# DATABASE_NAME (default disclosure-backend): the stores in the nf_full and
+# nf_sync schemas, the loaded tables in public. Each database syncs through a
+# subscription of its own, named from the Postgres server and the database
+# (NETFILE_SYNC_SUBSCRIPTION overrides the name).
+
+$LOAD_PATH.unshift File.expand_path('..', __dir__)
+
+def usage
+  puts File.read(__FILE__)[/^# Usage:.*?(?=^\n)/m].gsub(/^# ?/, '')
+  exit 1
+end
+
+command, *args = ARGV
+case command
+when 'full'
+  require 'netfile_v2/full_pull'
+  NetfileV2::FullPull.new.run
+when 'sync'
+  require 'netfile_v2/sync'
+  sync = NetfileV2::Sync.new
+  args.include?('--reset') ? sync.reset : sync.run
+when 'load'
+  require 'netfile_v2/loader'
+  usage unless NetfileV2::Store::MODES.include?(args[0])
+  begin
+    NetfileV2::Loader.new(args[0]).run
+  rescue NetfileV2::Loader::EmptyStore => e
+    abort e.message
+  end
+when 'status'
+  require 'netfile_v2/compare'
+  NetfileV2::Compare.new.status
+when 'compare-stores'
+  require 'netfile_v2/compare'
+  NetfileV2::Compare.new.stores
+when 'compare-legacy'
+  require 'netfile_v2/compare'
+  examples = args.delete('--examples')
+  NetfileV2::Compare.new.legacy(tables: args.empty? ? NetfileV2::Compare::TABLES : args, examples: !examples.nil?)
+else
+  usage
+end

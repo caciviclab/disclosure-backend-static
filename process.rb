@@ -134,9 +134,10 @@ end
 
 
 build_file('/_data/stats.json') do |f|
-  # TODO this should probably be locality-election specific to the date of the bulk data download
-  latest_download = Dir.glob('downloads/raw/efile_COAK_*.zip').max_by { |f| File.mtime(f) }
-  date_processed = latest_download ? File.mtime(latest_download) : Time.now
+  # When the data was fetched from NetFile, as `make import` recorded it.
+  connection = ActiveRecord::Base.connection
+  pulled_at = connection.select_value('SELECT pulled_at FROM nf_load') if connection.table_exists?('nf_load')
+  date_processed = pulled_at ? Time.parse(pulled_at.to_s).localtime : Time.now
   f.puts JSON.pretty_generate(
     date_processed: date_processed.to_s
   )

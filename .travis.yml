@@ -1,7 +1,12 @@
 dist: jammy
+# NETFILE_API_KEY and NETFILE_API_SECRET are set in the repository settings on
+# Travis, not here.
 env:
   global:
     - TZ=America/Los_Angeles
+    # Re-download everything from NetFile each night: the full pull keeps no
+    # state between builds, unlike sync.
+    - V2_MODE=full
 language: python
 python:
   - '3.9'

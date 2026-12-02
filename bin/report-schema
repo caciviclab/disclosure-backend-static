@@ -10,5 +10,7 @@ fi
 
 DATABASE_NAME=$1
 
-pg_dump --schema-only $DATABASE_NAME > build/schema.sql
+# Only the tables the import builds: NetFile's raw store (the nf_* schemas)
+# and the copy compare-legacy makes are not part of the output.
+pg_dump --schema-only --exclude-schema='nf_*' --exclude-schema=legacy $DATABASE_NAME > build/schema.sql
 
