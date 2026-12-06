@@ -25,4 +25,25 @@ describe NetfileV2::Loader do
       .to raise_error(NetfileV2::Loader::EmptyStore, /no finished download.*make download/)
     expect(store.conn.exec('SELECT count(*) FROM public."A-Contributions"').getvalue(0, 0)).to eq('1')
   end
+
+  # The sync feed delivers a filing that repeats another filing's transactions
+  # (README, "Questions for NetFile", 1); loading both counts the money twice.
+  it 'leaves the filings it is told to ignore out of the headers every table is built from' do
+    ignored = described_class::IGNORED_FILINGS.first
+    activities = [ignored, 'listed-filing'].each_with_index.map do |nid, n|
+      { 'filingNid' => nid, 'filingActivityType' => 'FiledAmendment', 'publishSequence' => n,
+        'filingSnapshot' => { 'filingNid' => nid, 'filerMeta' => { 'filerId' => 'filer-1' } } }
+    end
+    store.upsert_filing_activities(activities)
+    loader = described_class.new('sync', store: store, log: nil)
+
+    headers = store.conn.transaction do
+      loader.send(:create_functions)
+      loader.send(:build_headers)
+      store.conn.exec('SELECT filing_nid FROM nf_headers').column_values(0)
+    end
+
+    expect(store.count('filings')).to eq(2)
+    expect(headers).to eq(['listed-filing'])
+  end
 end

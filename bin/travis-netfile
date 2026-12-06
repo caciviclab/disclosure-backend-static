@@ -1,0 +1,216 @@
+#!/bin/bash
+# What a Travis build runs in place of `make download && make import`: gets
+# NetFile's data into the database and loads it. `.travis.yml` calls
+#
+#   ./bin/travis-netfile download     (the `script` step)
+#   ./bin/travis-netfile cleanup      (the `after_script` step)
+#
+# and `./bin/travis-netfile mode` prints what this build would do.
+# `subscription MODE` prints the NetFile subscription name that mode would use.
+#
+# A Travis machine starts empty, and the sync store is the only copy of what
+# NetFile has already handed over, so it is kept in S3 between builds. Which
+# build may touch it depends on where the build runs:
+#
+#   writer    master builds that are not pull requests (push, cron, API).
+#             Restore the store from V2_STORE_URL, sync, save it back, import.
+#             A missing store is a first run (about 4 minutes). The store is
+#             saved even when the sync fails, because the sessions it
+#             completed have moved NetFile's cursor, and the build fails if
+#             the upload does.
+#   reader    other builds. Restore the store and import; no call to NetFile,
+#             so they never move master's cursor, and a sync cannot cancel a
+#             session another build has open. With no saved store they do a
+#             full pull.
+#   isolated  other builds whose code differs from master's in a file that
+#             talks to NetFile or writes its store (SYNC_CODE below), so
+#             that the change runs against NetFile. A first-run sync into an
+#             empty store under a subscription of the branch's own, canceled
+#             again by `cleanup`. A reader would never exercise that code.
+#   full      V2_STORE_URL is not set, or V2_MODE=full: the paged REST pull
+#             of everything, which keeps nothing between builds.
+#
+# NETFILE_BUILD_MODE=writer|reader|isolated|full overrides the choice, for
+# trying a branch out (use a V2_STORE_URL of your own then: a writer on a
+# branch syncs under that branch's subscription, not master's).
+#
+# Needs NETFILE_API_KEY and NETFILE_API_SECRET, and for writer and reader
+# builds V2_STORE_URL and AWS credentials that can read and write it, all set
+# in the repository settings on Travis. The store is kept in the public
+# odca-data-cache bucket (s3://odca-data-cache/netfile-sync/nf_sync.dump),
+# with the credentials `make upload-cache` uses: it holds what NetFile
+# publishes, plus a subscription id and cursor that are no use without
+# NetFile credentials, which are never in it.
+# Travis logs are public: never add `set -x` or a verbose flag here.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Changing one of these makes a branch build run the sync against NetFile.
+SYNC_CODE=(netfile_v2/sync.rb netfile_v2/client.rb netfile_v2/store.rb netfile_v2/full_pull.rb
+           bin/netfile-v2 bin/travis-netfile)
+
+STATE_DIR="${TMPDIR:-/tmp}/travis-netfile"
+STORE_FILE="$STATE_DIR/nf_sync.dump"
+MODE_FILE="$STATE_DIR/mode"
+export DATABASE_NAME="${DATABASE_NAME:-disclosure-backend}"
+
+say() { echo "travis-netfile: $*" >&2; }
+die() { say "$*"; exit 1; }
+
+short_hash() {
+  if command -v sha256sum > /dev/null; then
+    printf '%s' "$1" | sha256sum | cut -c1-8
+  else
+    printf '%s' "$1" | shasum -a 256 | cut -c1-8
+  fi
+}
+
+is_master_build() {
+  [ "${TRAVIS_BRANCH:-}" = "master" ] && [ "${TRAVIS_EVENT_TYPE:-}" != "pull_request" ]
+}
+
+# Like the default name in netfile_v2/sync.rb, a branch's name carries a
+# digest of the branch, not the branch itself. A pull request build and a
+# push build of one branch share a name; with one build at a time (a Travis
+# setting) they take turns.
+subscription_name() {
+  if [ "$1" = writer ] && is_master_build; then
+    echo "disclosure-backend-static-travis-master"
+  else
+    local branch="${TRAVIS_PULL_REQUEST_BRANCH:-}"
+    echo "disclosure-backend-static-travis-$(short_hash "${branch:-${TRAVIS_BRANCH:-unknown}}")"
+  fi
+}
+
+# Succeeds when this build's code differs from master's in SYNC_CODE. Compares
+# trees (no history needed, so a shallow clone is enough). A branch that is
+# behind master in one of these files also counts; merging master fixes that.
+sync_code_changed() {
+  git fetch --quiet --depth=1 origin master || die "could not fetch master to compare code with"
+  local status=0
+  git diff --quiet FETCH_HEAD HEAD -- "${SYNC_CODE[@]}" || status=$?
+  case $status in
+    0) return 1 ;;
+    1) return 0 ;;
+    *) die "git diff against master failed (status $status)" ;;
+  esac
+}
+
+choose_mode() {
+  if [ -n "${NETFILE_BUILD_MODE:-}" ]; then
+    case "$NETFILE_BUILD_MODE" in
+      writer | reader | isolated | full) echo "$NETFILE_BUILD_MODE" ;;
+      *) die "NETFILE_BUILD_MODE must be writer, reader, isolated or full" ;;
+    esac
+  elif [ "${V2_MODE:-}" = full ]; then
+    echo full
+  elif is_master_build; then
+    if [ -n "${V2_STORE_URL:-}" ]; then echo writer; else echo full; fi
+  elif sync_code_changed; then
+    echo isolated
+  elif [ -n "${V2_STORE_URL:-}" ]; then
+    echo reader
+  else
+    echo full
+  fi
+}
+
+check_store_url() {
+  [ -n "${V2_STORE_URL:-}" ] || die "V2_STORE_URL is not set"
+  case "$V2_STORE_URL" in
+    s3://*/?*) ;;
+    *) die "V2_STORE_URL must look like s3://bucket/path/nf_sync.dump" ;;
+  esac
+}
+
+# Fetches and restores the saved store. Returns 1 when there is none; any
+# other failure ends the build, so that a misconfigured bucket is noticed and
+# not mistaken for a first run.
+restore_store() {
+  check_store_url
+  mkdir -p "$STATE_DIR"
+  rm -f "$STORE_FILE"
+  local output
+  if output=$(aws s3 cp --only-show-errors "$V2_STORE_URL" "$STORE_FILE" 2>&1); then
+    # Called from a condition, where `set -e` does not apply, so check it.
+    bundle exec ruby bin/netfile-v2 restore-store "$STORE_FILE" || die "could not restore the saved store"
+    rm -f "$STORE_FILE"
+  elif grep -qE '\(404\)|does not exist|Not Found' <<< "$output"; then
+    say "no saved store at $V2_STORE_URL"
+    return 1
+  else
+    echo "$output" >&2
+    die "could not fetch the saved store"
+  fi
+}
+
+load_data() {
+  make import V2_MODE="$1"
+}
+
+run_full() {
+  make download -j2 V2_MODE=full
+  load_data full
+}
+
+run_writer() {
+  check_store_url
+  NETFILE_SYNC_SUBSCRIPTION="$(subscription_name writer)"
+  export NETFILE_SYNC_SUBSCRIPTION
+  restore_store || say "starting from an empty store"
+  make download-spreadsheets
+  local status=0
+  bundle exec ruby bin/netfile-v2 sync --save "$STORE_FILE" || status=$?
+  if [ -s "$STORE_FILE" ]; then
+    aws s3 cp --only-show-errors "$STORE_FILE" "$V2_STORE_URL" || { say "could not upload the store"; status=1; }
+    rm -f "$STORE_FILE"
+  fi
+  [ "$status" -eq 0 ] || exit "$status"
+  load_data sync
+}
+
+run_reader() {
+  if restore_store; then
+    make download-spreadsheets
+    load_data sync
+  else
+    say "falling back to a full pull"
+    run_full
+  fi
+}
+
+run_isolated() {
+  NETFILE_SYNC_SUBSCRIPTION="$(subscription_name isolated)"
+  export NETFILE_SYNC_SUBSCRIPTION
+  say "syncing into an empty store as $NETFILE_SYNC_SUBSCRIPTION"
+  make download-spreadsheets
+  bundle exec ruby bin/netfile-v2 sync
+  load_data sync
+}
+
+case "${1:-}" in
+  mode)
+    choose_mode
+    ;;
+  download)
+    mode=$(choose_mode)
+    say "mode: $mode"
+    mkdir -p "$STATE_DIR"
+    echo "$mode" > "$MODE_FILE"
+    "run_$mode"
+    ;;
+  subscription)
+    subscription_name "${2:?usage: $0 subscription MODE}"
+    ;;
+  cleanup)
+    # Cancels an isolated build's subscription, whether or not the build passed.
+    [ "$(cat "$MODE_FILE" 2> /dev/null || true)" = isolated ] || exit 0
+    NETFILE_SYNC_SUBSCRIPTION="$(subscription_name isolated)"
+    export NETFILE_SYNC_SUBSCRIPTION
+    bundle exec ruby bin/netfile-v2 sync --reset
+    ;;
+  *)
+    echo "usage: $0 mode|download|cleanup|subscription MODE" >&2
+    exit 1
+    ;;
+esac

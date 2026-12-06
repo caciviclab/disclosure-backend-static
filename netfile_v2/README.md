@@ -10,8 +10,8 @@ There are two ingest paths behind one switch, `V2_MODE`:
   date from NetFile's sync feed. The first run replays the whole history;
   later runs fetch only what changed.
 - **full** re-downloads everything with paged REST queries. It keeps no state
-  between runs, which is why the nightly Travis build uses it
-  (`V2_MODE=full` in `.travis.yml`).
+  between runs, so Travis falls back to it when it has nowhere to keep the sync
+  store (see "On Travis").
 
 Both fill a raw store (the API's JSON, in Postgres). A loader then builds the
 tables the calculators read (`A-Contributions`, `E-Expenditure`, `Summary`,
@@ -47,7 +47,7 @@ superseded version too. Nothing after `make import` needs them, so
 
 ```
 make download import process                     # V2_MODE=sync is the default
-make download import process V2_MODE=full        # what Travis runs
+make download import process V2_MODE=full        # no state kept; what Travis does without a store
 ```
 
 `make download` is `download-spreadsheets` plus `v2-download`, and
@@ -81,8 +81,8 @@ per column; table names limit it to those tables.
 Sync has state in two places: NetFile remembers how far the subscription has
 been read, and the store holds what was read. A session that has been
 completed is never offered again, so the store has to survive from one run to
-the next. That is why the nightly build uses the full pull instead: a build
-machine starts empty every night.
+the next. A Travis machine starts empty every build, so Travis keeps the store
+in S3 ("On Travis" below).
 
 Three checks keep the store and the cursor from drifting apart unnoticed. Each
 run:
@@ -107,6 +107,56 @@ the store, so the next sync after either starts over.
 `spec/netfile_v2/sync_spec.rb` covers the checks against a stand-in for
 NetFile.
 
+## On Travis
+
+`.travis.yml` runs `bin/travis-netfile download` in place of
+`make download import`, and `bin/travis-netfile cleanup` afterwards. The sync
+store is the only copy of what NetFile has already handed over, so it is saved
+to S3 (`pg_dump` of the `nf_sync` schema, about 35 MB; saving takes 4 s and
+restoring 13 s) and restored at the start of the next build. What a build does
+depends on where it runs (`bin/travis-netfile mode` prints it):
+
+| build | what it does |
+|---|---|
+| master, not a pull request (push, cron, API) | **writer**: restore the store, sync, save it and upload it, import. A missing store is a first run (about 4 minutes) |
+| any other branch or pull request | **reader**: restore the store and import; makes no call to NetFile, so it cannot move master's cursor or cancel a session another build has open |
+| ... and its code differs from master's in `netfile_v2/{sync,client,store,full_pull}.rb`, `bin/netfile-v2` or `bin/travis-netfile` | **isolated**: sync into an empty store under a subscription of the branch's own (`disclosure-backend-static-travis-` and a digest of the branch name), import, and cancel the subscription afterwards. This is how a change to the code that talks to NetFile gets tested; a reader would never run it. About 4 minutes |
+| `V2_STORE_URL` not set, or `V2_MODE=full` | **full** pull, as before |
+
+`NETFILE_BUILD_MODE=writer|reader|isolated|full` overrides the choice, for
+trying a branch out (give it a `V2_STORE_URL` of its own: a writer on a branch
+syncs under that branch's subscription, never master's).
+
+What the repository settings on Travis need:
+
+- `NETFILE_API_KEY` and `NETFILE_API_SECRET`, as before.
+- `V2_STORE_URL`: `s3://odca-data-cache/netfile-sync/nf_sync.dump`. Builds
+  read and write it with the AWS credentials (`AWS_ACCESS_KEY_ID`,
+  `AWS_SECRET_ACCESS_KEY`) that `make upload-cache` already uses, which Travis
+  gives builds of this repository's own branches. The bucket is public, which is fine
+  for what the store holds: the data NetFile publishes, the subscription's id
+  and how far it has been read. NetFile's API answers nothing without an API
+  key and secret, and those are never in the store. Even someone with NetFile
+  credentials of their own could do no more with the id than move the cursor
+  or cancel the subscription; the next sync notices either and starts over,
+  at the cost of one first run.
+- "Limit concurrent builds" at 1. A sync cancels the sessions another build
+  has open, so two syncs at once break each other.
+
+How it fails safe: the writer saves the store as soon as the sync returns, even
+if it failed, because the sessions it completed have moved NetFile's cursor;
+the build fails if the upload fails. If the saved store and the cursor still
+come apart (a build died between completing a session and uploading), the next
+sync notices, starts over with a new subscription, and costs one first run. A
+reader that finds no saved store does a full pull. A bucket that cannot be read
+for any other reason fails the build, so a mistake in the settings is not
+mistaken for a first run. `spec/netfile_v2/travis_netfile_spec.rb` covers the
+choice of mode and the order of the steps against stand-ins for `aws`, `make`
+and `bundle`; Travis also runs `spec/netfile_v2` before anything else.
+
+Travis logs are public: the script never traces commands, and it prints no
+credentials.
+
 ## The two paths, measured (Oakland, 2026-11-13)
 
 | | requests | downloaded | time |
@@ -121,7 +171,8 @@ topic and is refetched each time.
 
 The sync store must persist between runs: it holds the subscription id and the
 cursor, and it *is* the data. Losing it means another first run. The full pull
-needs nothing kept; on Travis it is most of the build's time.
+needs nothing kept, but on Travis it was most of the build's time (about 12 of
+18 minutes).
 
 The two stores were compared after both had run: every transaction, cover page
 and summary line they share is identical. The differences are four filings the
@@ -203,10 +254,13 @@ legacy output, 2,252 of the sync path's files are byte-identical, 19 differ
 only in the order of a list, 29 only by less than a dollar, and 54 differ in
 substance, for the reasons below. The full path's output differs from the sync
 path's in 3 files: Loren Taylor's, where the full path is missing a report
-(below), and those of two November 2018 measures, where the sync path counts
-part of a duplicate filing twice (question 1). That was before committee
-1479418 was added to the committees sheet. Its page, the April 2025 election
-page and `totals.json` now differ too, because of the same missing report.
+(below), and those of two November 2018 measures, where the sync path counted
+part of a duplicate filing twice (question 1) until the loader began leaving
+that filing out; the two paths agree on those now (checked on committee
+1410943: 39 contributions, 435,299; 27 expenditures, 435,397.14). That was
+before committee 1479418 was added to the committees sheet. Its page, the April
+2025 election page and `totals.json` now differ too, because of the same
+missing report.
 
 ### Where V2 and the export disagree
 
@@ -218,7 +272,8 @@ page and `totals.json` now differ too, because of the same missing report.
   the export has a later amendment of it with the same totals (question 1). It
   has 10 contributions (177,248.00), 5 Schedule D rows (91,748.19) and 5
   Schedule E rows (95,520.00). This is what it changes for Loren Taylor in
-  2025. The nightly build uses the full path:
+  2025. Travis used the full path until it switched to sync; the site showed
+  the full column until then:
 
   | | full | sync |
   |---|---|---|
@@ -264,9 +319,9 @@ page and `totals.json` now differ too, because of the same missing report.
 1. Four filings arrive through the sync feed with no `Deleted` activity but are
    not listed by `/filing/v101/filings`. Two have no current transactions.
    The transactions of one (committee 1410943, September 23 to October 20,
-   2018) exactly match those of a filing that is listed. The sync path loads
-   them twice, which adds 230,032.21 to that committee's amount opposing each
-   of two measures. The other (committee 1479418, January 1 to March 29, 2025)
+   2018) exactly match those of a filing that is listed. Loading both adds
+   230,032.21 to that committee's amount opposing each of two measures, so the
+   loader leaves that filing out (`IGNORED_FILINGS`). The other (committee 1479418, January 1 to March 29, 2025)
    is the only copy of its report, so the full path does not have it. The
    export has a later amendment of that one that neither interface returns.
 2. For 8 filings (activity `MetaReplaced` or `ContentsChanged`) the filing's
@@ -285,6 +340,6 @@ page and `totals.json` now differ too, because of the same missing report.
 ## Still to do
 
 - Until question 1 is answered, neither path is completely right: the full
-  pull is missing one report, and sync-mode loads count part of a duplicate
-  filing twice.
+  pull is missing one report, and the sync path leaves one filing out by hand
+  (`IGNORED_FILINGS` in `loader.rb`) because it repeats a listed one.
 - Loosen the `dbschema` columns the load report flags (`Payee_Zip4` first).

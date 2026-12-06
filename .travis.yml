@@ -1,12 +1,15 @@
 dist: jammy
-# NETFILE_API_KEY and NETFILE_API_SECRET are set in the repository settings on
-# Travis, not here.
+# Set in the repository settings on Travis, not here: NETFILE_API_KEY and
+# NETFILE_API_SECRET, and V2_STORE_URL
+# (s3://odca-data-cache/netfile-sync/nf_sync.dump, where the sync store is kept
+# between builds), read and written with the AWS credentials that
+# `make upload-cache` uses. Without V2_STORE_URL every build does a full pull.
+# bin/travis-netfile explains how a build uses them. Set "Limit concurrent
+# builds" to 1 there as well: two builds syncing at once cancel each other's
+# sessions.
 env:
   global:
     - TZ=America/Los_Angeles
-    # Re-download everything from NetFile each night: the full pull keeps no
-    # state between builds, unlike sync.
-    - V2_MODE=full
 language: python
 python:
   - '3.9'
@@ -29,4 +32,7 @@ notifications:
   email:
     - mike.ubell@gmail.com
 script:
-  - make clean && make download -j2 && make import -j2 && make process && ./bin/travis-deploy && ./bin/travis-reindex
+  - bundle exec rspec spec/netfile_v2 && make clean && ./bin/travis-netfile download && make process && ./bin/travis-deploy && ./bin/travis-reindex
+# Cancels the NetFile subscription a branch build made to test its changes.
+after_script:
+  - ./bin/travis-netfile cleanup

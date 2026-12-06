@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
+require 'fileutils'
 require 'json'
+require 'open3'
 require 'pg'
 require 'time'
 
@@ -115,6 +117,33 @@ module NetfileV2
     # Empties the store, sync cursor and subscription id included.
     def clear
       @conn.exec('TRUNCATE filings, filers, elements, summary_lines, state')
+    end
+
+    # Writes the whole store to one pg_dump archive (about 36 MB for Oakland),
+    # so that a build starting on an empty machine can pick up where the last
+    # one stopped. The archive holds only this store's schema, never the
+    # tables the loader builds in public.
+    def save(path)
+      FileUtils.mkdir_p(File.dirname(File.expand_path(path)))
+      self.class.shell('pg_dump', '--format=custom', "--schema=#{@schema}", "--file=#{path}", @database)
+    end
+
+    # Replaces a store with a saved one and returns it.
+    def self.restore(mode, path, database: database_name)
+      raise ArgumentError, "mode must be one of #{MODES.join(', ')}" unless MODES.include?(mode.to_s)
+
+      ensure_database(database)
+      conn = PG.connect(dbname: database)
+      conn.exec('SET client_min_messages = warning')
+      conn.exec("DROP SCHEMA IF EXISTS nf_#{mode} CASCADE")
+      conn.close
+      shell('pg_restore', '--no-owner', '--no-privileges', "--dbname=#{database}", path)
+      new(mode, database: database)
+    end
+
+    def self.shell(*command)
+      output, status = Open3.capture2e(*command)
+      raise "#{command.first} failed:\n#{output}" unless status.success?
     end
 
     def transaction(&block)

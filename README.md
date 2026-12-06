@@ -157,10 +157,14 @@ The copy of NetFile's data lives in the database itself, next to the tables
       $ bundle exec ruby bin/netfile-v2 sync --reset
 
 - `V2_MODE=full` downloads everything again with ordinary paged queries
-  (about 12 minutes) and keeps nothing from one run to the next. The nightly
-  Travis build uses it, because its machine starts empty every night:
+  (about 12 minutes) and keeps nothing from one run to the next:
 
       $ make download import process V2_MODE=full
+
+  The nightly Travis build syncs instead, keeping its copy of the NetFile data
+  in S3 between builds; it falls back to the full download when it has
+  nowhere to keep it. "On Travis" in [netfile_v2/README.md](netfile_v2/README.md)
+  explains.
 
 - To work in another database, pass its name to every step, for example
   `make download import process DATABASE_NAME=disclosure-backend-test`. It is
