@@ -7,10 +7,11 @@ CSV_PATH?=downloads/csv
 # netfile_v2/README.md. V2_MODE picks how it is fetched:
 #   sync  (the default) keeps a local copy current from NetFile's sync feed:
 #         much faster after the first run, but the copy in the database is
-#         the state, so it has to survive from one run to the next.
+#         the state, so it has to survive from one run to the next. Travis
+#         keeps it in S3 (bin/travis-netfile).
 #   full  re-downloads everything with paged REST queries and keeps no state
-#         between runs. The nightly Travis build sets V2_MODE=full, because
-#         its machine starts empty every night.
+#         between runs. Travis falls back to it when it has nowhere to keep
+#         the sync store.
 V2_MODE?=sync
 
 CD := $(shell pwd)

@@ -10,7 +10,13 @@
 #   full              rebuild the "full" store with paged REST queries
 #   sync              bring the "sync" store up to date from the sync feed
 #                     (the first run replays the agency's whole history)
+#   sync --save FILE  the same, then save-store FILE, even if the sync failed
 #   sync --reset      cancel the sync subscription and drop the sync store
+#   save-store FILE   write the sync store to FILE, to carry it to the next
+#                     build on a machine that starts empty (bin/travis-netfile)
+#   restore-store FILE
+#                     replace the sync store with the one saved in FILE; does
+#                     nothing if FILE is missing or empty
 #   load MODE         build the tables process.rb reads from a store (full|sync)
 #   status            row counts and last-run details for both stores
 #   compare-stores    differences between the full and sync stores
@@ -32,6 +38,20 @@ def usage
   exit 1
 end
 
+# A store that never got as far as subscribing is not worth keeping, and must
+# not replace a saved one that did.
+def save_sync_store(path)
+  store = NetfileV2::Store.new('sync')
+  if store.state('subscription_id')
+    store.save(path)
+    warn "saved the sync store to #{path}"
+  else
+    warn 'the sync store has no subscription yet; nothing saved'
+  end
+ensure
+  store&.conn&.close
+end
+
 command, *args = ARGV
 case command
 when 'full'
@@ -39,8 +59,29 @@ when 'full'
   NetfileV2::FullPull.new.run
 when 'sync'
   require 'netfile_v2/sync'
-  sync = NetfileV2::Sync.new
-  args.include?('--reset') ? sync.reset : sync.run
+  save = args[args.index('--save') + 1] if args.include?('--save')
+  usage if args.include?('--save') && (save.nil? || args.include?('--reset'))
+  begin
+    sync = NetfileV2::Sync.new
+    args.include?('--reset') ? sync.reset : sync.run
+  ensure
+    # Sessions completed before a failure have moved NetFile's cursor, so the
+    # store is saved however the run ended.
+    save_sync_store(save) if save
+  end
+when 'save-store'
+  require 'netfile_v2/store'
+  usage unless args[0]
+  save_sync_store(args[0])
+when 'restore-store'
+  require 'netfile_v2/store'
+  usage unless args[0]
+  if File.size?(args[0])
+    store = NetfileV2::Store.restore('sync', args[0])
+    warn "restored the sync store from #{args[0]} (through sequence #{store.state('sequence') || 'none'})"
+  else
+    warn "no saved store at #{args[0]}; leaving the sync store as it is"
+  end
 when 'load'
   require 'netfile_v2/loader'
   usage unless NetfileV2::Store::MODES.include?(args[0])

@@ -256,6 +256,13 @@ module NetfileV2
     # A blank amount or checkbox is exported as 0 or False, never as an empty cell.
     DEFAULTS = { 'double precision' => '0', 'boolean' => 'false' }.freeze
 
+    # Filings the sync feed delivers that NetFile's REST listing does not, and
+    # whose transactions repeat those of a filing that is listed (committee
+    # 1410943, September 23 to October 20, 2018; "Questions for NetFile", 1 in
+    # the README). Loading both counts that money twice, so this one is left
+    # out. The full pull never sees it, so for that store this changes nothing.
+    IGNORED_FILINGS = %w[a382f875-6571-4f55-b1ab-4476922ed6b6].freeze
+
     Column = Struct.new(:name, :type, :required, :max_length)
 
     # Raised for a store no download has finished filling.
@@ -394,7 +401,8 @@ module NetfileV2
                c.model AS cover
         FROM filings f
         LEFT JOIN covers c USING (filing_nid)
-        WHERE f.activity_type IS DISTINCT FROM 'Deleted';
+        WHERE f.activity_type IS DISTINCT FROM 'Deleted'
+          AND f.filing_nid <> ALL (ARRAY[#{IGNORED_FILINGS.map { |nid| @conn.escape_literal(nid) }.join(', ')}]::text[]);
         CREATE INDEX ON nf_headers (filing_nid);
       SQL
       if @since
