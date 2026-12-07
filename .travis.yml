@@ -5,8 +5,9 @@ dist: jammy
 # between builds), read and written with the AWS credentials that
 # `make upload-cache` uses. Without V2_STORE_URL every build does a full pull.
 # bin/travis-netfile explains how a build uses them. Set "Limit concurrent
-# builds" to 1 there as well: two builds syncing at once cancel each other's
-# sessions.
+# jobs" to 1 there as well: every master build syncs through the same NetFile
+# subscription, so two at once cancel each other's sessions. Travis cannot
+# limit master alone, so branch builds wait their turn too.
 env:
   global:
     - TZ=America/Los_Angeles

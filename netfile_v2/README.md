@@ -140,8 +140,17 @@ What the repository settings on Travis need:
   credentials of their own could do no more with the id than move the cursor
   or cancel the subscription; the next sync notices either and starts over,
   at the cost of one first run.
-- "Limit concurrent builds" at 1. A sync cancels the sessions another build
-  has open, so two syncs at once break each other.
+- "Limit concurrent jobs" at 1, for master's sake. Every master build syncs
+  through the same subscription, and a sync cancels any session left open on
+  its subscription, so two master builds at once break each other: one fails,
+  and the next sync may have to start over (one first run). The checks above
+  keep that from loading wrong numbers. Other builds do not get in master's
+  way or each other's: a reader never calls NetFile, and an isolated build
+  syncs under its branch's own subscription. The exception is two builds of
+  the same isolated branch (a pull request build and a push build, or two
+  quick pushes), which share a subscription: one fails and can be rerun.
+  Travis applies the limit to the whole repository, so branch builds wait
+  their turn too.
 
 How it fails safe: the writer saves the store as soon as the sync returns, even
 if it failed, because the sessions it completed have moved NetFile's cursor;

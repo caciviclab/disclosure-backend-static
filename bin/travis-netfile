@@ -70,9 +70,11 @@ is_master_build() {
 }
 
 # Like the default name in netfile_v2/sync.rb, a branch's name carries a
-# digest of the branch, not the branch itself. A pull request build and a
-# push build of one branch share a name; with one build at a time (a Travis
-# setting) they take turns.
+# digest of the branch, not the branch itself. Builds of different branches
+# never touch each other's subscriptions. Two builds of one branch (a pull
+# request build and a push build, or two quick pushes) share a name, so if
+# they run at once the second cancels the first's subscription and the first
+# fails; with "Limit concurrent jobs" at 1 (a Travis setting) they take turns.
 subscription_name() {
   if [ "$1" = writer ] && is_master_build; then
     echo "disclosure-backend-static-travis-master"
