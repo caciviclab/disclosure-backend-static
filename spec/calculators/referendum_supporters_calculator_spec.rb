@@ -46,7 +46,10 @@ RSpec.describe ReferendumSupportersCalculator do
       expect(subject.length).to eq(1)
 
       calculation = subject[0]
-      expect(calculation['amount']).to eq(145_418.42)
+      # Excludes a $412.60 expenditure from Dec 2017 filed with Bal_Num 'TBD':
+      # since 1b8ea7358, Measure_Expenditures matches a non-null Bal_Num only
+      # by number, so 'TBD' rows drop out. Counting it gives 145_418.42.
+      expect(calculation['amount']).to eq(145_005.82)
     end
   end
 
