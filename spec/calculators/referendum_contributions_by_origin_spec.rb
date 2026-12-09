@@ -13,6 +13,8 @@ RSpec.describe ReferendumContributionsByOrigin do
       location: 'Oakland',
       date: '2016-11-06',
       title: 'Oakland Test Election',
+      Start_Date: '2015-01-01',
+      End_Date: '2016-12-31',
     )
     Committee.create(
       Ballot_Measure_Election: 'oakland-2016',
