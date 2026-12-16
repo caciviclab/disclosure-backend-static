@@ -8,6 +8,9 @@ dist: jammy
 # jobs" to 1 there as well: every master build syncs through the same NetFile
 # subscription, so two at once cancel each other's sessions. Travis cannot
 # limit master alone, so branch builds wait their turn too.
+# HEALTHCHECK_URL (also in the repository settings, not displayed in the log)
+# is the healthchecks.io ping URL that bin/travis-heartbeat reports each master
+# build to, so a build that never ran (Travis out of credits) sends an email.
 env:
   global:
     - TZ=America/Los_Angeles
@@ -39,3 +42,5 @@ script:
 # Cancels the NetFile subscription a branch build made to test its changes.
 after_script:
   - ./bin/travis-netfile cleanup
+  # Reports master builds to healthchecks.io; it never fails.
+  - ./bin/travis-heartbeat

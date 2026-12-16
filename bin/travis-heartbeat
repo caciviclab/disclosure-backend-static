@@ -1,0 +1,35 @@
+#!/bin/bash
+# Tells healthchecks.io that a master build ran, and whether it passed.
+#
+# When Travis runs out of credits it just stops starting builds, and nothing
+# sends an email about a build that never ran. healthchecks.io is the dead
+# man's switch: it emails when this ping is late, so a missing nightly build
+# shows up within a day. A ping with a nonzero status marks the check down at
+# once.
+#
+# HEALTHCHECK_URL is set in the Travis repository settings (not displayed in
+# the build log), e.g. https://hc-ping.com/<uuid>. Anyone holding it could
+# ping the check and hide a missing build, so it must not be logged.
+#
+# Runs from after_script, so it never fails the build: every problem here is
+# reported and then ignored.
+set -uo pipefail
+
+if [ "${TRAVIS_EVENT_TYPE:-}" = "pull_request" ] || [ "${TRAVIS_BRANCH:-}" != "master" ]; then
+  echo "Not pinging healthchecks.io: only master builds report."
+  exit 0
+fi
+if [ -z "${HEALTHCHECK_URL:-}" ]; then
+  echo "Not pinging healthchecks.io: HEALTHCHECK_URL is not set."
+  exit 0
+fi
+
+# TRAVIS_TEST_RESULT is 0 when the script phase passed and 1 when it failed;
+# healthchecks.io takes it as the exit status at the end of the URL.
+status="${TRAVIS_TEST_RESULT:-1}"
+echo "Pinging healthchecks.io with build status ${status}..."
+# No -v and no echo of the URL: Travis logs are public.
+if ! curl -fsS -m 10 --retry 3 -o /dev/null "${HEALTHCHECK_URL%/}/${status}"; then
+  echo "Warning: the healthchecks.io ping failed; the check will report this build as missing."
+fi
+exit 0
