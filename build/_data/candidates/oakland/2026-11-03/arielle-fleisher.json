@@ -21,9 +21,9 @@
   "is_winner": null,
   "filer_id": 1490303,
   "supporting_money": {
-    "contributions_received": 55482.47,
-    "total_contributions": 55482.47,
-    "total_expenditures": 11614.98,
+    "contributions_received": 57645.1,
+    "total_contributions": 57645.1,
+    "total_expenditures": 45883.51,
     "total_loans_received": 0.0,
     "total_supporting_independent": 57662.9,
     "support_list": [
@@ -37,14 +37,15 @@
     ],
     "contributions_by_type": {
       "Committee": 3600.0,
-      "Individual": 46654.47,
-      "Unitemized": 4628.0,
-      "Self Funding": 600.0
+      "Individual": 47784.47,
+      "Unitemized": 4760.63,
+      "Self Funding": 600.0,
+      "Other (includes Businesses)": 900.0
     },
     "contributions_by_origin": {
       "Out of State": 1003.47,
-      "Within Oakland": 39482.0,
-      "Within California": 10369.0
+      "Within Oakland": 41282.0,
+      "Within California": 10599.0
     },
     "contributions_by_employer": [
       {
@@ -174,15 +175,20 @@
       },
       {
         "name": "Other",
-        "count": 105,
-        "total": 15452.47
+        "count": 109,
+        "total": 16132.47
       }
     ],
     "contributions_by_occupation": [
       {
         "name": "Retired/Not Employed",
-        "count": 52,
-        "total": 11434.0
+        "count": 56,
+        "total": 11884.0
+      },
+      {
+        "name": "Attorney",
+        "count": 8,
+        "total": 1450.0
       },
       {
         "name": "Operations Manager",
@@ -190,14 +196,9 @@
         "total": 1418.0
       },
       {
-        "name": "Attorney",
-        "count": 7,
-        "total": 1350.0
-      },
-      {
         "name": "Consultant",
-        "count": 4,
-        "total": 1030.0
+        "count": 5,
+        "total": 1330.0
       },
       {
         "name": "University of California",
@@ -306,12 +307,13 @@
       },
       {
         "name": "Other",
-        "count": 106,
-        "total": 16092.47
+        "count": 108,
+        "total": 16372.47
       }
     ],
-    "total_small_contributions": 5628.0,
+    "total_small_contributions": 5860.63,
     "expenditures_by_type": {
+      "Not Stated": 34268.53,
       "Campaign Consultants": 6882.93,
       "Meetings and Appearances": 175.0,
       "Candidate Filing/Ballot Fees": 950.0,
@@ -338,7 +340,7 @@
 
     ]
   },
-  "total_contributions": 55482.47,
-  "total_expenditures": 11614.98,
+  "total_contributions": 57645.1,
+  "total_expenditures": 45883.51,
   "total_loans_received": 0.0
 }
