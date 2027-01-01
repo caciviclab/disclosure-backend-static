@@ -1,14 +1,14 @@
 {
  "_total_contributions": {
-  "_total_contributions_by_source_with_unitemized_from_elections": 50438189.46,
-  "_total_contributions_by_source_with_unitemized_from_tickets": 50438189.46,
-  "_total_contributions_by_source_with_unitemized_from_totals": 50438189.46,
-  "_total_contributions_by_type_with_loans_from_elections": 50438189.46,
-  "_total_contributions_by_type_with_loans_from_tickets": 50438189.46,
-  "_total_contributions_by_type_with_loans_from_totals": 50438189.46,
-  "_total_contributions_from_elections": 50436515.46,
-  "_total_contributions_from_tickets": 50436515.46,
-  "_total_contributions_from_totals": 50436515.46,
+  "_total_contributions_by_source_with_unitemized_from_elections": 50438673.01,
+  "_total_contributions_by_source_with_unitemized_from_tickets": 50438673.01,
+  "_total_contributions_by_source_with_unitemized_from_totals": 50438673.01,
+  "_total_contributions_by_type_with_loans_from_elections": 50438673.01,
+  "_total_contributions_by_type_with_loans_from_tickets": 50438673.01,
+  "_total_contributions_by_type_with_loans_from_totals": 50438673.01,
+  "_total_contributions_from_elections": 50436999.01,
+  "_total_contributions_from_tickets": 50436999.01,
+  "_total_contributions_from_totals": 50436999.01,
   "oakland-2022": {
    "_total_contributions_by_source_with_unitemized_from_elections": 146280.76,
    "_total_contributions_by_source_with_unitemized_from_tickets": 8052097.54,
@@ -54,15 +54,15 @@
    "_total_contributions_from_totals": 1897054.91
   },
   "oakland-2026": {
-   "_total_contributions_by_source_with_unitemized_from_elections": 1702232.04,
-   "_total_contributions_by_source_with_unitemized_from_tickets": 1702232.04,
-   "_total_contributions_by_source_with_unitemized_from_totals": 1702232.04,
-   "_total_contributions_by_type_with_loans_from_elections": 1702232.04,
-   "_total_contributions_by_type_with_loans_from_tickets": 1702232.04,
-   "_total_contributions_by_type_with_loans_from_totals": 1702232.04,
-   "_total_contributions_from_elections": 1702232.04,
-   "_total_contributions_from_tickets": 1702232.04,
-   "_total_contributions_from_totals": 1702232.04
+   "_total_contributions_by_source_with_unitemized_from_elections": 1702715.59,
+   "_total_contributions_by_source_with_unitemized_from_tickets": 1702715.59,
+   "_total_contributions_by_source_with_unitemized_from_totals": 1702715.59,
+   "_total_contributions_by_type_with_loans_from_elections": 1702715.59,
+   "_total_contributions_by_type_with_loans_from_tickets": 1702715.59,
+   "_total_contributions_by_type_with_loans_from_totals": 1702715.59,
+   "_total_contributions_from_elections": 1702715.59,
+   "_total_contributions_from_tickets": 1702715.59,
+   "_total_contributions_from_totals": 1702715.59
   },
   "oakland-june-2018": {
    "_total_contributions_by_source_with_unitemized_from_elections": 0,
@@ -106,8 +106,8 @@
   }
  },
  "_total_expenditures": {
-  "_expenditures_by_type_from_candidates": 16711471.89,
-  "_total_expenditures_from_candidates": 17029216.12,
+  "_expenditures_by_type_from_candidates": 16711986.46,
+  "_total_expenditures_from_candidates": 17029699.67,
   "_total_opposing_from_candidates": 0,
   "_total_supporting_from_candidates": 0,
   "oakland-2014": {
@@ -159,8 +159,8 @@
    "_total_supporting_from_candidates": 0
   },
   "oakland-2026": {
-   "_expenditures_by_type_from_candidates": 602596.28,
-   "_total_expenditures_from_candidates": 689363.1,
+   "_expenditures_by_type_from_candidates": 603110.85,
+   "_total_expenditures_from_candidates": 689846.65,
    "_total_opposing_from_candidates": 0,
    "_total_supporting_from_candidates": 0
   }
@@ -6788,10 +6788,10 @@
  "build/_data/candidates/oakland/2026-11-03/nate-adams.json:opposing_money": "1e4c58a37447b1f9cc678d3b2061b4e5",
  "build/_data/candidates/oakland/2026-11-03/nate-adams.json:party_affiliation": "37a6259cc0c1dae299a7866489dff0bd",
  "build/_data/candidates/oakland/2026-11-03/nate-adams.json:photo_url": "117931f6139cafc38193a075675d8b17",
- "build/_data/candidates/oakland/2026-11-03/nate-adams.json:supporting_money": "3b093cdfefaf4587a78b33be34f260c9",
- "build/_data/candidates/oakland/2026-11-03/nate-adams.json:total_contributions": "75351fc34bc885f6ddff35624397e172",
- "build/_data/candidates/oakland/2026-11-03/nate-adams.json:total_expenditures": "82f8ec02ee89107e35fa0e80722133ae",
- "build/_data/candidates/oakland/2026-11-03/nate-adams.json:total_loans_received": "30565a8911a6bb487e3745c0ea3c8224",
+ "build/_data/candidates/oakland/2026-11-03/nate-adams.json:supporting_money": "ea133f767cbbb7f74bd3dcc8d7d2887b",
+ "build/_data/candidates/oakland/2026-11-03/nate-adams.json:total_contributions": "2c0e9f88b288c5f1d1fae385855f18cb",
+ "build/_data/candidates/oakland/2026-11-03/nate-adams.json:total_expenditures": "f3322dc2505593ce118247d17f9a41b9",
+ "build/_data/candidates/oakland/2026-11-03/nate-adams.json:total_loans_received": "0118a22ea959903255243fb4f2c13e92",
  "build/_data/candidates/oakland/2026-11-03/nate-adams.json:twitter_url": "37a6259cc0c1dae299a7866489dff0bd",
  "build/_data/candidates/oakland/2026-11-03/nate-adams.json:votersedge_url": "37a6259cc0c1dae299a7866489dff0bd",
  "build/_data/candidates/oakland/2026-11-03/nate-adams.json:website_url": "39c80e9f5cd6da216948901dd3704ab2",
@@ -11281,14 +11281,14 @@
  "build/_data/elections/oakland/2026-11-03.json:contributions_by_type": "b41b0be85cf8129d7ab00012b5b13b8b",
  "build/_data/elections/oakland/2026-11-03.json:largest_independent_expenditures": "711deff7134077e37b5898e344cc7643",
  "build/_data/elections/oakland/2026-11-03.json:largest_small_proportion": "0944dc41579b6e0477dea9ccf9f49ab6",
- "build/_data/elections/oakland/2026-11-03.json:most_expensive_races": "8a7d94e1161ce909e66e50bdfacb837c",
+ "build/_data/elections/oakland/2026-11-03.json:most_expensive_races": "37daa5b0b9d7e93d509ecd6d689aa281",
  "build/_data/elections/oakland/2026-11-03.json:top_contributors": "d21522fc9098700981232a3d7ba979e3",
  "build/_data/elections/oakland/2026-11-03.json:top_contributors_for_measures": "71b0793c0024a82e76347c8b3f74d9e0",
  "build/_data/elections/oakland/2026-11-03.json:top_contributors_for_offices": "a5285afeef93d4fff10ba570cebfb7f1",
  "build/_data/elections/oakland/2026-11-03.json:top_spenders": "178e8c467767c5d0ee78c76d3d7f4392",
  "build/_data/elections/oakland/2026-11-03.json:top_spenders_for_measures": "178e8c467767c5d0ee78c76d3d7f4392",
  "build/_data/elections/oakland/2026-11-03.json:top_spenders_for_offices": "21fca87a02e508b2e20ed38e3e183755",
- "build/_data/elections/oakland/2026-11-03.json:total_contributions": "5aeb77a886d8791d44af5fd47f807634",
+ "build/_data/elections/oakland/2026-11-03.json:total_contributions": "d8e44ab0c65e9f1e1bc985403579373b",
  "build/_data/elections/oakland/2026-11-03.json:total_contributions_by_source": "94d7ff4e18828148e5f5d35baffe8b6c",
  "build/_data/referendum_opposing/oakland/2016-11-08/infrastructure-and-housing-bonds.json:contest_type": "59c3821743a2c89881d4e287ed0bc1cf",
  "build/_data/referendum_opposing/oakland/2016-11-08/infrastructure-and-housing-bonds.json:contributions_by_region": "e571957339d3c3d73eb034dbb25f8835",
@@ -12179,7 +12179,7 @@
  "build/_data/totals.json:oakland-2023": "c096c1a574af5a731381ecac1d0aa00a",
  "build/_data/totals.json:oakland-2024": "fb5d73dfaeceb7ddf371b817069b94b0",
  "build/_data/totals.json:oakland-2025": "041bde4a70a252485a7890aa31fb550f",
- "build/_data/totals.json:oakland-2026": "3bab468e50058b9489068be13f2393ee",
+ "build/_data/totals.json:oakland-2026": "ad53062261b6ad61fc0a898b312f3bd2",
  "build/_data/totals.json:oakland-june-2018": "cad345c2d29c542c3556a7bafcc12337",
  "build/_data/totals.json:oakland-june-2022": "7981581bb67e6583b89af31a367d8378",
  "build/_data/totals.json:oakland-march-2020": "272f551dcf333e9e0342a03a79ef9c51",
